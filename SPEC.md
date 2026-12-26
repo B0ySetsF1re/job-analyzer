@@ -159,6 +159,10 @@ job-analyzer/
 - [ ] `PUT/GET /profile` (one per user)
 
 ### Phase 2 — Async + agents
+- [ ] Kickoff: clarify pass (open questions → `## Decisions`) and acceptance criteria for
+      each item below, written like the RBAC sub-items. Ideas taken from spec-kit
+      (`/clarify`, per-feature acceptance criteria); the tool itself is skipped because it
+      duplicates `SPEC.md` + `CLAUDE.md` and its `/implement` conflicts with scaffold + TODO
 - [ ] Procrastinate worker; `POST /postings` → 202 + background processing
 - [ ] `POST /postings/{id}/match`
 - [ ] `POST /ask` agent with DB tools
