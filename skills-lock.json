@@ -1,12 +1,5 @@
 {
   "skills": {
-    "building-pydantic-ai-agents": {
-      "commit": "4de843281f5c2799548c39162b248141db03d39d",
-      "computedHash": "a02bdfd4ae0e5ec366b7cd38be3edea1860e83a546d90c149204e7e4a8e0eef3",
-      "skillPath": "skills/building-pydantic-ai-agents/SKILL.md",
-      "source": "pydantic/skills",
-      "sourceType": "github"
-    },
     "fastapi": {
       "commit": "a2041abbd9a840b67d3e0567852ac548303bbdde",
       "computedHash": "c7352a891661cb363b34efb64ff6d5156dec150f3959f52d6582f054e1502cec",
@@ -25,6 +18,20 @@
       "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
       "computedHash": "56d18fd6695989997d2108d02a3aa242a1eda2b1e9ce427ef5a498013bc1e548",
       "skillPath": "plugins/python-development/skills/python-design-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "python-project-structure": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "87c846a2b5674edcae0058cfed0d72533cdcd0a2113863a31fcf39178372c68f",
+      "skillPath": "plugins/python-development/skills/python-project-structure/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "python-testing-patterns": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
+      "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
       "source": "wshobson/agents",
       "sourceType": "github"
     }

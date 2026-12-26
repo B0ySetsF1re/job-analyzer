@@ -23,7 +23,8 @@ When helping:
   An explicit request for a specific change ("add X to Y") counts as the go-ahead for
   that change only. Reading files, analysis and read-only commands need no confirmation.
 - The author reviews every change thoroughly and finishes key parts by hand
-  (service methods: business rules and DB queries; agents, tools) to learn the stack.
+  (service methods: business rules; repository methods: DB queries; agents, tools) to
+  learn the stack.
   Claude writes the rest in full: schemas, models, error classes, thin routes, `deps.py`
   wiring, shared plumbing (pagination, helpers) and mechanical refactors. For the
   author's parts, use **scaffold + TODO** mode:
@@ -240,7 +241,8 @@ job-analyzer/
 ├── backend/
 │   ├── app/
 │   │   ├── api/        # FastAPI routers (thin) + deps.py
-│   │   ├── services/   # business logic + queries (classes, no FastAPI)
+│   │   ├── services/   # business rules + commit (classes, no FastAPI)
+│   │   ├── repositories/  # queries, one class per table
 │   │   ├── models/     # SQLAlchemy models (DB tables)
 │   │   ├── schemas/    # Pydantic schemas (API DTOs)
 │   │   ├── agents/     # PydanticAI agents and tools
@@ -284,6 +286,16 @@ job-analyzer/
   - [x] `/admin/users`: `GET` (paginated), `PATCH` (role, `is_active`), `DELETE`; an admin
         can't demote, deactivate or delete themselves. Logic in `UserService`
   - [ ] Wrap-up: RBAC section in `docs/auth.md`, check off RBAC
+- [ ] Repository layer refactor (follows the `python-design-patterns`,
+      `python-project-structure` and `python-testing-patterns` skills)
+  - [ ] Services renamed to `<name>_service.py`; barrel `__init__.py` in `models`,
+        `repositories`, `services` (inside a package, siblings are imported by module path)
+  - [ ] `UserRepository`, `InviteRepository` (one per table, in
+        `app/repositories/<name>_repository.py`) with Protocols; services keep business
+        rules and commit through a `UnitOfWork` Protocol; wiring in `deps.py` and `cli.py`.
+        `postings` / `profiles` get theirs in their own steps
+  - [ ] Tests: service tests with fakes (`tests/fakes.py`); repository, API and migration
+        tests on the Postgres test DB
 - [ ] `POST/GET/DELETE /postings` (owner-scoped)
 - [ ] PydanticAI extraction agent with `PostingExtraction` output (sync first)
 - [ ] `PUT/GET /profile` (one per user)

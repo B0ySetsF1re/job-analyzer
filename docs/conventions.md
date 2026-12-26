@@ -58,6 +58,10 @@ Installed with `npx skills add <source>@<skill>` into `.agents/skills/` (symlink
 | `fastapi` | `fastapi dev` / `fastapi run`, `[tool.fastapi] entrypoint`, `fastapi[standard]` | `uvicorn app.main:app` via the Makefile and IDE launch config; plain `fastapi` + `uvicorn[standard]` |
 | `fastapi` | Deploy with FastAPI Cloud (`fastapi deploy`) | EKS via Helm (Phase 4/6) |
 | `pydantic` | Constraints and metadata in `Annotated[T, Field(...)]`; `= Field(...)` only for `default` / `alias` / `default_factory` | A single field uses `x: T = Field(...)`, constraints and default together; `Annotated[T, Field(...)]` only in a reusable `type` alias (`Email`, `Password`) |
+| `python-testing-patterns` | In-memory SQLite for DB tests | The real Postgres test DB (`db_session`). *Why:* JSONB, `gen_random_uuid()` and CHECK constraints only exist there |
+| `python-testing-patterns` | `@pytest.mark.asyncio` (pytest-asyncio) | `@pytest.mark.anyio`: anyio's pytest plugin, installed with FastAPI |
+| `python-testing-patterns`, `python-design-patterns` | SQLAlchemy 1.x examples: `declarative_base()`, `Column(...)`, `session.query()`, sync `create_engine` | SQLAlchemy 2.0 async: `DeclarativeBase`, `Mapped` / `mapped_column`, `select()`, `AsyncSession` |
+| `python-project-structure` | `src/<package>/` layout | `backend/app/` in the monorepo; pytest finds it via `pythonpath = ["."]` |
 
 ---
 
@@ -92,10 +96,16 @@ Installed with `npx skills add <source>@<skill>` into `.agents/skills/` (symlink
   ✅ deactivates = data.is_active is False
   ❌ deactivates = not data.is_active   # a missing field reads as "deactivate"
   ```
-- **Barrel `__init__.py` only in `app/schemas/`:** it re-exports every schema and lists
-  them in `__all__`; import as `from app.schemas import UserRead`. Other packages import
-  modules directly (`from app.models.user import User`). *Why:* schemas are a leaf package;
-  barrels elsewhere invite circular imports and load more than needed
+- **Modules holding a service or repository class are named after it:** `UserService` in
+  `services/user_service.py`, `UserRepository` in `repositories/user_repository.py`.
+  Models (`models/user.py`), schemas and routers (`api/<resource>.py`) keep resource names
+- **Barrel `__init__.py` in `app/models/`, `app/schemas/`, `app/repositories/` and
+  `app/services/`:** it re-exports the package's public names and lists them in `__all__`.
+  Code outside the package imports from the barrel: `from app.services import UserService`
+- **Inside a package, siblings are imported by module path**
+  (`from app.services.user_service import UserService`), never through their own barrel.
+  *Why:* the barrel imports every module of the package, so a module that imports its own
+  barrel can get a half-initialized package (circular import)
 
 ### Blank lines
 Inside function bodies, statements are grouped by kind and the groups are separated by one
@@ -175,20 +185,30 @@ def make_posting(**overrides: object) -> Posting:
 - **Shared dependencies live in `app/api/deps.py`** (`SessionDep`, `SettingsDep`,
   `CurrentUser`, `<Name>ServiceDep`). Every route except the public ones takes
   `user: CurrentUser`
-- **Routes are thin:** validate input (Pydantic), call a service, shape the response.
-  Queries and business rules live in services. See [backend.md](backend.md#services)
-- **Services are classes in `app/services/<resource>.py`**, constructed with their
-  dependencies (`session`, `settings`, ...) and free of FastAPI imports, so the CLI, the
-  worker and tests build them directly. Routes get them through a provider in `deps.py`.
-  Services commit their own unit of work and take parameter objects (`PaginationParams`,
-  request schemas), not loose arguments
+- **Layers: route → service → repository.** Routes are thin: validate input (Pydantic),
+  call a service, shape the response. Business rules live in services, queries in
+  repositories. See [backend.md](backend.md#services)
+- **Services are classes in `app/services/<name>_service.py`**, constructed with their
+  dependencies (repositories, a `UnitOfWork`, `settings`, ...) and free of FastAPI
+  imports, so the CLI, the worker and tests build them directly. Routes get them through a
+  provider in `deps.py`. Services take parameter objects (`PaginationParams`, request
+  schemas), not loose arguments
+- **Services commit their own unit of work** through `UnitOfWork.commit()`, once, at the
+  end. *Why:* one service call can change several tables (register: redeem the invite +
+  create the user), and they must succeed or fail together
+- **Repositories are classes in `app/repositories/<name>_repository.py`**, one per table,
+  constructed with the `AsyncSession`. They hold the queries and `add` / `delete`: no
+  business rules, no `DomainError`, no `commit()`
+- **Services depend on `Protocol`s** for repositories and the unit of work, not on the
+  concrete classes. *Why:* tests pass fakes without inheriting from the real classes;
+  `AsyncSession` already satisfies `UnitOfWork`
 - **Services raise `DomainError` subclasses** (`app/errors.py`), never `HTTPException`.
   Each subclass sets `status_code` and `detail`; one handler in `app/main.py` turns them
   into responses. `HTTPException` stays only in `deps.py` (401/403 auth checks)
 - **List endpoints are paginated:** the route takes `pagination: PaginationDep` and returns
   `Page[ItemRead]` (`items`, `total`, `limit`, `offset`; limit 1–100, default 20). The
-  service takes the `PaginationParams` object and returns `(rows, total)`; `total` is a
-  separate `count()` query with the same filters
+  service and the repository take the `PaginationParams` object and return
+  `(rows, total)`; `total` is a separate `count()` query with the same filters
 - **Paginated queries order by a unique tie-breaker:** e.g.
   `.order_by(Model.created_at.desc(), Model.id.desc())`. *Why:* rows with equal sort
   values otherwise come back in any order, so a row can show up on two pages or none
@@ -223,9 +243,9 @@ Details and reasons: [database.md](database.md).
   See [database.md](database.md#status-varchar--check-not-a-native-enum)
 - **LLM output goes into JSONB.** A field gets its own column only when filtering or
   indexing needs it
-- **Every model module is imported in `app/models/__init__.py`**, or autogenerate misses it
-- **One `commit()` per unit of work**, at the end. Commit first, then trigger side effects
-  (enqueue jobs, call the LLM)
+- **Every model is re-exported in `app/models/__init__.py`**, or autogenerate misses it
+- **One `commit()` per unit of work**, at the end, in the service. Commit first, then
+  trigger side effects (enqueue jobs, call the LLM)
 - **Migrations are generated, then reviewed** before `make migrate`: autogenerate misses
   renames, CHECK changes and enum values. Full constraint names in `op.*` calls are
   wrapped in `op.f("...")`
@@ -235,8 +255,12 @@ Setup and fixtures: [backend.md](backend.md#pytest), [database.md](database.md#t
 
 - **Names say what's expected:** `test_<subject>_<expected behavior>`, e.g.
   `test_posting_status_rejects_unknown_values`
-- **DB tests use the real test database** through `db_session`. No mocked sessions or
-  SQLite. *Why:* JSONB, CHECK constraints and server defaults only exist in Postgres
+- **Service tests use fakes** from `tests/fakes.py` (fake repositories and `UnitOfWork`),
+  no DB. *Why:* business rules are tested fast and in isolation
+- **Repository, API and migration tests use the real test database** through
+  `db_session`, never SQLite. *Why:* JSONB, CHECK constraints and server defaults only
+  exist in Postgres
+- **`unittest.mock` (`Mock`, `patch()`) only for what has no fake**, e.g. an external call
 - **Async tests are marked** `@pytest.mark.anyio` (or `pytestmark = pytest.mark.anyio`
   for a whole module)
 - **Replace dependencies with `app.dependency_overrides`**, and clear the overrides in the
