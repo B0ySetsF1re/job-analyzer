@@ -27,6 +27,10 @@ layout) and the Plan live in `SPEC.md`, imported here:
   config), show what you plan to change and wait for the author's explicit go-ahead.
   An explicit request for a specific change ("add X to Y") counts as the go-ahead for
   that change only. Reading files, analysis and read-only commands need no confirmation.
+- **Phase pre-approval.** The author can pre-approve the rest of a phase: its steps then
+  start without waiting for plan approval. Everything else still applies (scaffold + TODO,
+  one step at a time, no commits, deviations go under `## Decisions`). Claude keeps the
+  current grant as a memory and deletes it once the phase's last item is checked off.
 - The author reviews every change thoroughly and finishes key parts by hand
   (service methods: business rules; repository methods: DB queries; agents, tools) to
   learn the stack.
@@ -114,38 +118,16 @@ Rules:
   all lowercase, general subject, specifics in the body). Suggest them in the
   `git commit -m "subject" -m "body"` form.
 
-### Toolchain (mise + uv)
-- **mise** manages runtime versions (Python 3.13, Node.js, uv, later terraform/kubectl/helm)
-  via `mise.toml` at the repo root. Don't install runtimes via Homebrew/pyenv/nvm.
-  The global mise config pins Python 3.11 — the project-level `mise.toml` overrides it.
-- **uv** manages Python dependencies and the `.venv` (`uv add`, `uv sync`, `uv run`).
-  uv must use the mise-provided interpreter, not download its own.
-- Docker: the `default` context is Podman; `docker context use desktop-linux` switches
-  to Docker Desktop if Compose misbehaves.
-
-### Debugging setup
-- Run the API locally via `uv run` with an IDE launch config (no `--reload` while
-  debugging, it breaks breakpoints); keep only Postgres in Docker by default.
-- Worker runs as a separate process with its own debug config.
-- Agent logic should be testable under pytest with PydanticAI `TestModel` / `FunctionModel`,
-  so the full flow can be stepped through without real LLM calls.
-- If debugging inside Docker is needed: debugpy on port 5678, remote attach.
-
-### Commands
-Prefer the Makefile (repo root; `make` lists all targets):
-- `make install` — `mise install` + `uv sync` + create `.env` from `.env.example`
-- `make dev` — API on the host with hot reload
-- `make test` — pytest (`ARGS="..."` for extra pytest args)
-- `make lint` / `make fmt` / `make check` (lint + test)
-- `make db` — Postgres only; `make up` / `make down` — full stack with API container
-- `make migrate` — apply migrations; `make migration MSG="..."` — autogenerate one
-- `make create-admin EMAIL=...` — create (or promote) an admin, password prompted
-
-Underlying commands, run from `backend/`:
-- `uv run pytest` — tests
-- `uv run ruff check . && uv run ruff format --check .` — lint
-- `uv run uvicorn app.main:app --reload` — API on :8000 (OpenAPI UI at `/docs`)
-
-Run from repo root:
-- `docker compose up -d` — Postgres only (default dev setup)
-- `docker compose --profile api up --build` — Postgres + API container with hot reload
+### Toolchain and commands
+Details, gotchas and every command: `docs/local-dev.md`.
+- **Use the Makefile** (repo root; `make` lists all targets), e.g. `make test ARGS="..."`,
+  `make check`, `make migration MSG="..."`. Raw `uv run ...` commands run from `backend/`.
+- **mise** provides runtimes (`mise.toml`), **uv** the dependencies and `.venv`. Never
+  install runtimes via Homebrew/pyenv/nvm or packages via pip.
+- **Debugging:** API on the host via an IDE launch config, no `--reload` (it breaks
+  breakpoints); only Postgres in Docker. The worker gets its own debug config (Phase 2). Inside
+  Docker, if ever needed: debugpy on port 5678, remote attach.
+- **Agent logic is testable under pytest** with PydanticAI `TestModel` / `FunctionModel`,
+  without real LLM calls.
+- **A hook ruff-formats every `.py` file Claude edits** and reports lint issues without
+  fixing them (`.claude/settings.json`, `.claude/hooks/ruff.sh`).

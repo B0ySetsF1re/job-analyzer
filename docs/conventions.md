@@ -47,6 +47,8 @@ Installed with `npx skills add <source>@<skill>` into `.agents/skills/` (symlink
 `.claude/skills/`), pinned by commit in `skills-lock.json`.
 
 - **Don't edit an installed `SKILL.md`.** *Why:* `npx skills update` replaces local edits
+- **After `npx skills update`, review the diff** of the changed skills and add an override
+  row below for each new clash
 - **Project rules win over skill defaults.** A skill rule we don't follow is listed below
   with what we do instead
 
@@ -279,6 +281,8 @@ Setup and fixtures: [backend.md](backend.md#pytest), [database.md](database.md#t
 
 ### Tooling
 - **`make check` before every commit:** lint + all tests
-- **ruff decides formatting.** Don't hand-format, and don't argue with `make fmt`
+- **ruff decides formatting.** Don't hand-format, and don't argue with `make fmt`.
+  Claude's edits are formatted by a hook (`.claude/hooks/ruff.sh`); it reports lint issues
+  but never runs `--fix`, so unused imports in TODO scaffolds survive
 - **Dependencies through uv** (`uv add`, `uv add --dev`), never `pip install`; `uv.lock`
   is committed
