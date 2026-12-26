@@ -113,6 +113,9 @@ Rules:
 - Commit messages follow the rules in `docs/conventions.md#git` (Conventional Commits,
   all lowercase, general subject, specifics in the body). Suggest them in the
   `git commit -m "subject" -m "body"` form.
+- **One command per code block** when suggesting commits: each `git add ...` and each
+  `git commit ...` in its own fenced block, in the order to run them, so each can be
+  copied on its own.
 
 ### Toolchain and commands
 Details, gotchas and every command: `docs/local-dev.md`.
