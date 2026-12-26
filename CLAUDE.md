@@ -12,6 +12,9 @@ When helping:
   `docs/conventions.md`.
 - For library APIs (PydanticAI, Procrastinate, FastAPI, Pydantic, SQLAlchemy), check
   current docs via Context7 instead of relying on memory; they change fast.
+- Project skills (`.claude/skills/`) are guidance, not rules: where a skill clashes with
+  this file or `docs/conventions.md`, the project wins. Known clashes are listed in
+  `docs/conventions.md#agent-skills`; add new ones there when they come up.
 - Keep things simple; this is a time-boxed project. Working end-to-end > polished.
 
 ### Working mode (learning project)

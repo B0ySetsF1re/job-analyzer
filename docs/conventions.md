@@ -42,6 +42,23 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 - **The frontend client is generated** from `/openapi.json`, never hand-written. Changing a
   Pydantic model must surface as a TS type error in the frontend
 
+### Agent skills
+Installed with `npx skills add <source>@<skill>` into `.agents/skills/` (symlinked from
+`.claude/skills/`), pinned by commit in `skills-lock.json`.
+
+- **Don't edit an installed `SKILL.md`.** *Why:* `npx skills update` replaces local edits
+- **Project rules win over skill defaults.** A skill rule we don't follow is listed below
+  with what we do instead
+
+**Skill overrides**
+
+| Skill | Skill says | We do |
+|---|---|---|
+| `fastapi` | Prefer SQLModel (one class for table + schema) | SQLAlchemy 2.0 models in `app/models/`, separate Pydantic schemas in `app/schemas/` |
+| `fastapi` | `fastapi dev` / `fastapi run`, `[tool.fastapi] entrypoint`, `fastapi[standard]` | `uvicorn app.main:app` via the Makefile and IDE launch config; plain `fastapi` + `uvicorn[standard]` |
+| `fastapi` | Deploy with FastAPI Cloud (`fastapi deploy`) | EKS via Helm (Phase 4/6) |
+| `pydantic` | Constraints and metadata in `Annotated[T, Field(...)]`; `= Field(...)` only for `default` / `alias` / `default_factory` | A single field uses `x: T = Field(...)`, constraints and default together; `Annotated[T, Field(...)]` only in a reusable `type` alias (`Email`, `Password`) |
+
 ---
 
 ## Backend
