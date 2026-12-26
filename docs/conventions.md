@@ -68,6 +68,13 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
   ✅ if salary_min is None: salary_min = default
   ❌ if not salary_min: salary_min = default   # an explicit 0 gets replaced
   ```
+- **A `bool | None` field is checked with `is True` / `is False`**, never `not x` or
+  `== False`. *Why:* `None` ("not sent", e.g. in a PATCH body) is falsy too, so `not x`
+  treats it like `False`; `== False` is also true for `0` (`bool` is a subclass of `int`)
+  ```python
+  ✅ deactivates = data.is_active is False
+  ❌ deactivates = not data.is_active   # a missing field reads as "deactivate"
+  ```
 - **Barrel `__init__.py` only in `app/schemas/`:** it re-exports every schema and lists
   them in `__all__`; import as `from app.schemas import UserRead`. Other packages import
   modules directly (`from app.models.user import User`). *Why:* schemas are a leaf package;
