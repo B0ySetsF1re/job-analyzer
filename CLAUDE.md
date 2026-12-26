@@ -292,7 +292,7 @@ job-analyzer/
         `repositories`, `services` (inside a package, siblings are imported by module path)
   - [ ] `UserRepository`, `InviteRepository` (one per table, in
         `app/repositories/<name>_repository.py`) with Protocols; services keep business
-        rules and commit through a `UnitOfWork` Protocol; wiring in `deps.py` and `cli.py`.
+        rules and call `session.commit()`; wiring in `deps.py` and `cli.py`.
         `postings` / `profiles` get theirs in their own steps
   - [ ] Tests: service tests with fakes (`tests/fakes.py`); repository, API and migration
         tests on the Postgres test DB

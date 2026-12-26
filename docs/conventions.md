@@ -189,19 +189,22 @@ def make_posting(**overrides: object) -> Posting:
   call a service, shape the response. Business rules live in services, queries in
   repositories. See [backend.md](backend.md#services)
 - **Services are classes in `app/services/<name>_service.py`**, constructed with their
-  dependencies (repositories, a `UnitOfWork`, `settings`, ...) and free of FastAPI
+  dependencies (the `AsyncSession`, repositories, `settings`, ...) and free of FastAPI
   imports, so the CLI, the worker and tests build them directly. Routes get them through a
   provider in `deps.py`. Services take parameter objects (`PaginationParams`, request
   schemas), not loose arguments
-- **Services commit their own unit of work** through `UnitOfWork.commit()`, once, at the
-  end. *Why:* one service call can change several tables (register: redeem the invite +
-  create the user), and they must succeed or fail together
+- **Services commit their own unit of work** with `session.commit()`, once, at the end.
+  They use the session only for that; queries go through repositories. *Why:* one service
+  call can change several tables (register: redeem the invite + create the user) through
+  repositories sharing one session, and they must succeed or fail together
 - **Repositories are classes in `app/repositories/<name>_repository.py`**, one per table,
   constructed with the `AsyncSession`. They hold the queries and `add` / `delete`: no
-  business rules, no `DomainError`, no `commit()`
-- **Services depend on `Protocol`s** for repositories and the unit of work, not on the
-  concrete classes. *Why:* tests pass fakes without inheriting from the real classes;
-  `AsyncSession` already satisfies `UnitOfWork`
+  business rules, no `DomainError`, no `commit()`. *Why:* the session is shared, so a
+  repository's `commit()` would also commit the other repositories' changes
+- **Services depend on repository `Protocol`s**, not on the concrete classes. *Why:* tests
+  pass fakes without inheriting from the real classes
+- **A Protocol is named `<Name>Protocol` and lives in the module of its implementation:**
+  `UserRepositoryProtocol` next to `UserRepository` in `repositories/user_repository.py`
 - **Services raise `DomainError` subclasses** (`app/errors.py`), never `HTTPException`.
   Each subclass sets `status_code` and `detail`; one handler in `app/main.py` turns them
   into responses. `HTTPException` stays only in `deps.py` (401/403 auth checks)
@@ -255,8 +258,9 @@ Setup and fixtures: [backend.md](backend.md#pytest), [database.md](database.md#t
 
 - **Names say what's expected:** `test_<subject>_<expected behavior>`, e.g.
   `test_posting_status_rejects_unknown_values`
-- **Service tests use fakes** from `tests/fakes.py` (fake repositories and `UnitOfWork`),
-  no DB. *Why:* business rules are tested fast and in isolation
+- **Service tests use fakes** from `tests/fakes.py` (fake repositories and a fake
+  session that only records `commit()`), no DB. *Why:* business rules are tested fast
+  and in isolation
 - **Repository, API and migration tests use the real test database** through
   `db_session`, never SQLite. *Why:* JSONB, CHECK constraints and server defaults only
   exist in Postgres
