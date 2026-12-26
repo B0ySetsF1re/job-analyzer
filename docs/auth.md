@@ -5,7 +5,7 @@
 Multi-user with invite-only registration and role-based access (`user`, `admin`).
 
 - **Authentication:** `POST /auth/login` returns a JWT access token; clients send it as
-  `Authorization: Bearer <jwt>`. No refresh tokens or cookies yet (see the Plan in CLAUDE.md)
+  `Authorization: Bearer <jwt>`. No refresh tokens or cookies yet (see the Plan in SPEC.md)
 - **Registration:** needs an invite code issued by an admin, single-use, bound to one email
 - **Authorization:** roles (RBAC) decide which endpoints a user may call; ownership
   (`user_id` on every query) decides which rows. Another user's row → `404`

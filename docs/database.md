@@ -5,7 +5,7 @@
 Postgres 18 (Docker Compose locally), accessed through **SQLAlchemy 2.0 async** with the
 **psycopg 3** driver. Schema changes are managed by **Alembic** migrations.
 
-Decisions (see CLAUDE.md → DB decisions):
+Decisions (see SPEC.md → DB decisions):
 - SQLAlchemy, not SQLModel — ORM models stay separate from API Pydantic schemas
 - psycopg 3 is the only driver (Procrastinate in Phase 2 uses it too)
 - LLM-extracted data goes into a JSONB column; fields get promoted to real columns only

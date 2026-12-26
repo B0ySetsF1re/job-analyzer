@@ -115,6 +115,7 @@ _More endpoints are added per phase (postings, profile, match, ask)._
 
 ## Docs
 
+- [Spec](SPEC.md): what the service does, architecture, REST API, stack, roadmap
 - [Local development](docs/local-dev.md): toolchain (mise, uv), Docker Compose, dev container, gotchas
 - [Backend](docs/backend.md): project layout, `pyproject.toml`, Pydantic, app wiring, ruff, pytest
 - [Database](docs/database.md): SQLAlchemy, sessions, Alembic migrations, models, testing with the DB
