@@ -1,12 +1,18 @@
-"""`/admin` endpoints: invites (and users, next). Admin role required for every route."""
+"""`/admin` endpoints: invites and users. Admin role required for every route."""
 
 import uuid
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import AdminUser, InviteServiceDep, PaginationDep, require_role
+from app.api.deps import (
+    AdminUser,
+    InviteServiceDep,
+    PaginationDep,
+    UserServiceDep,
+    require_role,
+)
 from app.models.user import UserRole
-from app.schemas import InviteCreate, InviteCreated, InviteRead, Page
+from app.schemas import InviteCreate, InviteCreated, InviteRead, Page, UserRead, UserUpdate
 
 # Router-level dependency: runs before every route below (≈ `@UseGuards(RolesGuard)` +
 # `@Roles('admin')` on a NestJS controller). Its return value isn't passed to handlers;
@@ -63,3 +69,48 @@ async def create_invite(
 async def revoke_invite(invite_id: uuid.UUID, invites: InviteServiceDep) -> None:
     """Revoke an unused invite (pending or expired), so its code stops working."""
     await invites.revoke(invite_id)
+
+
+# --- Users ----------------------------------------------------------------------------------
+
+
+@router.get("/users")
+async def list_users(users: UserServiceDep, pagination: PaginationDep) -> Page[UserRead]:
+    """All users, newest first."""
+    rows, total = await users.list(pagination)
+
+    return Page[UserRead](
+        items=[UserRead.model_validate(user) for user in rows],
+        total=total,
+        limit=pagination.limit,
+        offset=pagination.offset,
+    )
+
+
+@router.patch(
+    "/users/{user_id}",
+    responses={
+        404: {"description": "User not found"},
+        409: {"description": "Admins can't demote or deactivate themselves"},
+    },
+)
+async def update_user(
+    user_id: uuid.UUID, body: UserUpdate, users: UserServiceDep, admin: AdminUser
+) -> UserRead:
+    """Change a user's role and/or active flag. A deactivated user's tokens stop working."""
+    user = await users.update(user_id, body, admin)
+
+    return UserRead.model_validate(user)
+
+
+@router.delete(
+    "/users/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        404: {"description": "User not found"},
+        409: {"description": "Admins can't delete themselves"},
+    },
+)
+async def delete_user(user_id: uuid.UUID, users: UserServiceDep, admin: AdminUser) -> None:
+    """Delete a user and their data."""
+    await users.delete(user_id, admin)

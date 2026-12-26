@@ -272,11 +272,11 @@ job-analyzer/
   - [x] `make create-admin` (Typer CLI; promotes, reactivates and resets an existing user)
   - [x] Pagination (`Page[T]`, `PaginationDep`) + admin router + `GET /admin/invites`
   - [x] Service layer refactor (services as classes, `DomainError` + one handler)
-  - [ ] `POST /admin/invites`: `{ email, expires_in_days? }` (1–30, default 7), returns the
+  - [x] `POST /admin/invites`: `{ email, expires_in_days? }` (1–30, default 7), returns the
         plain code once; `409` if the email already has an account; older pending invites
         for the same email are kept. `DELETE /admin/invites/{id}`: `404` unknown, `409`
         already used. Logic in `InviteService` (author's TODOs), new `NotFound` / `Conflict`
-  - [ ] `/admin/users`: `GET` (paginated), `PATCH` (role, `is_active`), `DELETE`; an admin
+  - [x] `/admin/users`: `GET` (paginated), `PATCH` (role, `is_active`), `DELETE`; an admin
         can't demote, deactivate or delete themselves. Logic in `UserService`
   - [ ] Wrap-up: RBAC section in `docs/auth.md`, check off RBAC
 - [ ] `POST/GET/DELETE /postings` (owner-scoped)

@@ -10,6 +10,7 @@ from app.schemas.auth import (
 )
 from app.schemas.invite import InviteCreate, InviteCreated, InviteRead, InviteStatus
 from app.schemas.pagination import Page, PaginationParams
+from app.schemas.user import UserUpdate
 
 __all__ = [
     "Email",
@@ -24,4 +25,5 @@ __all__ = [
     "RegisterRequest",
     "TokenResponse",
     "UserRead",
+    "UserUpdate",
 ]

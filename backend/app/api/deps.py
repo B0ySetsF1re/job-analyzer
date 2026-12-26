@@ -19,6 +19,7 @@ from app.schemas import PaginationParams
 from app.security import decode_access_token
 from app.services.auth import AuthService
 from app.services.invites import InviteService
+from app.services.users import UserService
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -35,8 +36,13 @@ def get_invite_service(session: SessionDep) -> InviteService:
     return InviteService(session)
 
 
+def get_user_service(session: SessionDep) -> UserService:
+    return UserService(session)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 InviteServiceDep = Annotated[InviteService, Depends(get_invite_service)]
+UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
 # `?limit=&offset=` for list endpoints. `Query()` on a Pydantic model reads its fields from
 # the query string (≈ a NestJS `@Query() dto: PaginationDto` with class-validator).
