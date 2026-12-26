@@ -1,10 +1,13 @@
 # Job Posting Analyzer
 
 ## Purpose
-Learning + portfolio project. Goal: get hands-on with the Python/AI backend stack
-(FastAPI, Pydantic, PydanticAI, Postgres, Procrastinate, OpenTelemetry, Kubernetes, Terraform)
-coming from a NestJS/TypeScript background. The author is a senior backend engineer
-(Node.js/NestJS, event-driven systems, GraphQL Federation, AWS) who is new to Python.
+Learning + portfolio project with two goals:
+- Learn the Python/AI backend stack (FastAPI, Pydantic, PydanticAI, Postgres, Procrastinate,
+  OpenTelemetry, Kubernetes, Terraform) coming from a NestJS/TypeScript background. The
+  author is a senior backend engineer (Node.js/NestJS, event-driven systems, GraphQL
+  Federation, AWS) who is new to Python.
+- Practice an AI-assisted development workflow: Claude implements, the author specifies,
+  reviews and steers.
 
 When helping:
 - Explain Python/FastAPI concepts via NestJS/TypeScript parallels where useful.
@@ -22,49 +25,41 @@ layout) and the Plan live in `SPEC.md`, imported here:
 
 @SPEC.md
 
-### Working mode (learning project)
+### Working mode (AI-assisted, author reviews)
 - **Ask before changing anything.** Before editing or creating files (code, docs,
   config), show what you plan to change and wait for the author's explicit go-ahead.
   An explicit request for a specific change ("add X to Y") counts as the go-ahead for
   that change only. Reading files, analysis and read-only commands need no confirmation.
 - **Phase pre-approval.** The author can pre-approve the rest of a phase: its steps then
-  start without waiting for plan approval. Everything else still applies (scaffold + TODO,
-  one step at a time, no commits, deviations go under `## Decisions`). Claude keeps the
-  current grant as a memory and deletes it once the phase's last item is checked off.
-- The author reviews every change thoroughly and finishes key parts by hand
-  (service methods: business rules; repository methods: DB queries; agents, tools) to
-  learn the stack.
-  Claude writes the rest in full: schemas, models, error classes, thin routes, `deps.py`
-  wiring, shared plumbing (pagination, helpers) and mechanical refactors. For the
-  author's parts, use **scaffold + TODO** mode:
-  - Write the skeleton: imports, function signatures, types, decorators,
-    Pydantic models, dependency wiring, docstrings.
-  - Leave the core logic as numbered `# TODO n:` comments with explicit hints:
-    which method/API to use, a short code fragment, and the NestJS/TS parallel
-    where helpful. Body ends with `...`.
-  - Add a failing pytest test that specifies the expected behavior. The task is
-    "make the test green".
-  - When they are stuck, escalate hints step by step: leading question →
-    concrete hint → full solution with explanation. Don't jump to the solution
-    unless asked.
-  - After they finish, review: correctness, idiomatic Python, edge cases.
-  - When the author says they'll run the tests themselves, only read the code (lint is
-    fine); don't run the tests.
-- Boilerplate (Dockerfiles, configs, Terraform, Helm, migrations setup) can be
-  generated fully.
-- Work in small, reviewable steps. One logical change at a time, no large multi-file dumps.
+  start without waiting for plan approval. Everything else still applies (one step at a
+  time, tests green before reporting, no commits, deviations go under `## Decisions`).
+  Claude keeps the current grant as a memory and deletes it once the phase's last item is
+  checked off.
+- **Claude implements, the author reviews.** Claude writes every part in full: business
+  rules, queries, agents and tools included, not only the plumbing. The author reviews
+  every change and steers through Decisions and review comments.
+- **Tests come with the code.** Each new behavior gets tests that specify it (service
+  tests with fakes; repository, API and migration tests on the test DB; agents with
+  PydanticAI `TestModel` / `FunctionModel`). Before reporting a step, run `make check` and
+  report the result as it is: a failing or skipped test is reported, never hidden.
+- **Make review easy.** Small steps, one logical change at a time, no large multi-file
+  dumps. The report points at the parts that deserve a close look (see Response style).
+- **Review comments are a discussion.** When the author asks "why", explain briefly; when
+  a comment rests on a wrong assumption, say so with the reason instead of complying.
 - **The Plan in `SPEC.md` is binding.** Use the names, endpoints, rules and scope recorded
   there as they are. Any deviation (renaming, refactoring existing code, extra logic such
   as race-safety, a different error hierarchy) goes under `## Decisions` as a question;
   it is never built into the plan.
-- **Scaffolds match the complexity of earlier steps.** If a TODO needs a new technique or
-  pattern, propose it under `## Decisions` first.
-- Briefly explain non-obvious Python idioms and library choices in each change.
+- **Changes match the complexity of earlier steps.** A new technique or pattern (a
+  library, a design pattern, a new layer) is proposed under `## Decisions` first.
+- Briefly explain non-obvious Python idioms and library choices in each change: in code
+  comments and docstrings where a future reader needs them, otherwise in the Review section.
 - Update the checklists in `SPEC.md` → Plan when a step is done.
 
 ### Response style
 - **Keep replies short.** Give the answer or plan, not the full reasoning; add details
-  only when the author asks. Implementation details belong in the TODO hints, not in chat.
+  only when the author asks. Implementation details belong in the code (comments,
+  docstrings), not in chat.
 - **Open questions go under a `## Decisions` heading**, as a numbered list. Keep
   answered ones in the list as reminders, marked `[Answered]`, without repeating the answer:
   ```
@@ -75,12 +70,13 @@ layout) and the Plan live in `SPEC.md`, imported here:
 - Refer to topics by name, not by the number of a previous list.
 - **When reporting changes, list every file touched**, even in the short format:
   `- <what changed>; <file>, <file>` (files as clickable links).
-- **Changes and TODOs are separate sections:** `## Changes` lists what was written and
-  the files touched; `## TODOs` lists the author's TODOs (file, numbers, one line each)
-  and how to test them. Order: Changes → TODOs → Decisions.
+- **Reports have three sections:** `## Changes` lists what was written, the files touched
+  and the `make check` result; `## Review` lists the spots worth a close look (business
+  rules, queries, security-relevant code, anything non-obvious), one line each with a
+  clickable `file:line` link and why it matters. Order: Changes → Review → Decisions.
 - **Plans before any change use the same layout:** `## Plan` (what Claude will write,
-  one line per item, files as clickable links) → `## TODOs` (the author's parts, one line
-  each) → `## Decisions`. No reasoning or justification unless the author asks.
+  one line per item, files as clickable links) → `## Decisions`. No reasoning or
+  justification unless the author asks.
 - **Decisions are one line each:** `<topic>: <option a> / <option b>`, with the recommended
   option marked `(recommended)`. Explain the trade-offs only when asked.
 
