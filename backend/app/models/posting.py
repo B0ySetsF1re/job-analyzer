@@ -1,9 +1,10 @@
 """`postings` table: one submitted job posting and its extraction result."""
 
+import uuid
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Text
+from sqlalchemy import ForeignKey, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -24,11 +25,18 @@ class PostingStatus(StrEnum):
 class Posting(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """One submitted job posting.
 
-    `status` tracks processing (`pending` → `processed` / `failed`). Once processed,
-    `extraction` holds the LLM's structured result; if processing failed, `error` says why.
+    Owned by `user_id`: deleting the user deletes their postings (`ON DELETE CASCADE`, done
+    by Postgres). `status` tracks processing (`pending` → `processed` / `failed`). Once
+    processed, `extraction` holds the LLM's structured result; if processing failed, `error`
+    says why.
     """
 
     __tablename__ = "postings"
+
+    # `index=True`: every query filters by owner (`ix_postings_user_id`).
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
 
     source: Mapped[str] = mapped_column(Text)
 

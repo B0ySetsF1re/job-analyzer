@@ -15,10 +15,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import Settings, get_settings
 from app.db import get_session
 from app.models import User, UserRole
-from app.repositories import InviteRepository, UserRepository
+from app.repositories import InviteRepository, PostingRepository, UserRepository
 from app.schemas import PaginationParams
 from app.security import decode_access_token
-from app.services import AuthService, InviteService, UserService
+from app.services import AuthService, InviteService, PostingService, UserService
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -41,12 +41,17 @@ def get_invite_service(session: SessionDep) -> InviteService:
     return InviteService(session, invites=InviteRepository(session), users=UserRepository(session))
 
 
+def get_posting_service(session: SessionDep) -> PostingService:
+    return PostingService(session, postings=PostingRepository(session))
+
+
 def get_user_service(session: SessionDep) -> UserService:
     return UserService(session, users=UserRepository(session))
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 InviteServiceDep = Annotated[InviteService, Depends(get_invite_service)]
+PostingServiceDep = Annotated[PostingService, Depends(get_posting_service)]
 UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
 # `?limit=&offset=` for list endpoints. `Query()` on a Pydantic model reads its fields from

@@ -1,4 +1,4 @@
-"""Shared helpers for API tests: store rows through `db_session`, build auth headers.
+"""Shared helpers for DB and API tests: store rows through `db_session`, build auth headers.
 
 Plain functions, not fixtures: they take arguments (email, overrides), and a test calls
 them as often as it needs (≈ factory functions in a Jest `test/utils.ts`).
@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
-from app.models import Invite, User, UserRole
+from app.models import Invite, Posting, User, UserRole
 from app.security import create_access_token, hash_invite_code, hash_password
 
 PASSWORD = "correct horse battery"
@@ -36,6 +36,19 @@ async def create_user(session: AsyncSession, email: str, **overrides: object) ->
     session.add(user)
     await session.flush()
     return user
+
+
+async def create_posting(session: AsyncSession, user: User, **overrides: object) -> Posting:
+    """Store a pending posting owned by `user`."""
+    fields: dict[str, object] = {
+        "user_id": user.id,
+        "source": "linkedin",
+        "raw_text": "Senior Python Engineer at Acme...",
+    }
+    posting = Posting(**(fields | overrides))
+    session.add(posting)
+    await session.flush()
+    return posting
 
 
 def bearer(token: str) -> dict[str, str]:

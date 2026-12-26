@@ -187,6 +187,7 @@ class Posting(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 | `postings` | Type | Notes |
 |---|---|---|
 | `id` | `uuid` | PK, `gen_random_uuid()` |
+| `user_id` | `uuid`, indexed | Owner; FK → `users`, `ON DELETE CASCADE`. Every query filters by it |
 | `source` | `text` | Where it came from (`linkedin`, a URL, ...) |
 | `raw_text` | `text` | The posting as submitted |
 | `status` | `varchar(32)` + CHECK | `pending` (default) / `processed` / `failed` |
@@ -212,7 +213,8 @@ class Posting(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 | `used_at` / `used_by` | nullable | Set on redeem; `used_by` FK → `users`, `ON DELETE SET NULL` |
 
 Invite status is derived: `used_at` set → used; `expires_at` past → expired; else pending.
-SET NULL (not CASCADE) keeps invites as an audit record when a user is deleted.
+SET NULL (not CASCADE) keeps invites as an audit record when a user is deleted; a user's
+postings, in contrast, are their data and go with them (CASCADE).
 
 ### Status: VARCHAR + CHECK, not a native ENUM
 `str_enum(PostingStatus, name="posting_status")` (in `app/models/types.py`) builds
@@ -474,6 +476,14 @@ async def test_something(db_session: AsyncSession) -> None:
   works only because `get_sessionmaker()` sets `expire_on_commit=False`; with the default
   (`True`), commit expires every attribute and the first read (`user.email`) needs a
   reload query. Any new `async_sessionmaker(...)` (worker, scripts) must set it too
+
+### Migration adding a NOT NULL column fails with "contains null values"
+- **Cause:** `op.add_column(..., nullable=False)` without a default on a table that already
+  has rows: Postgres can't fill the existing rows (e.g. `postings.user_id`, added after the
+  table existed; it applied cleanly only because the table was empty)
+- **Fix:** while the data is disposable, empty the table first. With data to keep: add the
+  column nullable, backfill it with an `op.execute("UPDATE ...")`, then
+  `op.alter_column(..., nullable=False)`, all in the same migration
 
 ### `make migrate` fails with "connection refused"
 - Postgres isn't running: `make db` first. Migrations run from the host, so they use

@@ -154,15 +154,17 @@ job-analyzer/
         `postings` / `profiles` get theirs in their own steps
   - [x] Tests: service tests with fakes (`tests/fakes.py`); repository, API and migration
         tests on the Postgres test DB
-- [ ] `POST/GET/DELETE /postings` (owner-scoped)
-- [ ] PydanticAI extraction agent with `PostingExtraction` output (sync first)
+- [x] `POST/GET/DELETE /postings` (owner-scoped)
+- [ ] PydanticAI extraction agent with `PostingExtraction` output (sync first); also
+      `GET /postings` filters (`stack`, `min_salary`, `work_mode`) and a max length for the
+      posting `text`
 - [ ] `PUT/GET /profile` (one per user)
 
 ### Phase 2 — Async + agents
 - [ ] Kickoff: clarify pass (open questions → `## Decisions`) and acceptance criteria for
       each item below, written like the RBAC sub-items. Ideas taken from spec-kit
       (`/clarify`, per-feature acceptance criteria); the tool itself is skipped because it
-      duplicates `SPEC.md` + `CLAUDE.md` and its `/implement` conflicts with scaffold + TODO
+      duplicates `SPEC.md` + `CLAUDE.md`
 - [ ] Procrastinate worker; `POST /postings` → 202 + background processing
 - [ ] `POST /postings/{id}/match`
 - [ ] `POST /ask` agent with DB tools

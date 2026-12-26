@@ -22,7 +22,8 @@ class DomainError(Exception):
 
 
 class NotFound(DomainError):
-    """The requested row doesn't exist (or, later, belongs to another user)."""
+    """The requested row doesn't exist, or belongs to another user (owner-scoped rows
+    answer 404, not 403, so their ids can't be probed)."""
 
     status_code = HTTPStatus.NOT_FOUND
     detail = "Not found"

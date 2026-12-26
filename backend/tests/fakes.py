@@ -8,7 +8,7 @@ implements the TS interface). Rows live in a dict keyed by id.
 import uuid
 from datetime import UTC, datetime
 
-from app.models import Invite, User
+from app.models import Invite, Posting, PostingStatus, User
 from app.schemas import PaginationParams
 
 
@@ -115,3 +115,47 @@ class FakeInviteRepository:
             invite.id = uuid.uuid4()
 
         self.invites[invite.id] = invite
+
+
+class FakePostingRepository:
+    """`PostingRepositoryProtocol` over a dict, owner-scoped like the real queries.
+
+    `add` fills in what Postgres would (`id`, `status`), so services see the same values.
+    """
+
+    def __init__(self, *postings: Posting) -> None:
+        self.postings: dict[uuid.UUID, Posting] = {}
+
+        for posting in postings:
+            self._store(posting)
+
+    async def get(self, posting_id: uuid.UUID, user_id: uuid.UUID) -> Posting | None:
+        posting = self.postings.get(posting_id)
+
+        if posting is None or posting.user_id != user_id:
+            return None
+
+        return posting
+
+    async def list_page(
+        self, user_id: uuid.UUID, pagination: PaginationParams
+    ) -> tuple[list[Posting], int]:
+        owned = [p for p in reversed(self.postings.values()) if p.user_id == user_id]
+        end = pagination.offset + pagination.limit
+
+        return owned[pagination.offset : end], len(owned)
+
+    async def add(self, posting: Posting) -> None:
+        self._store(posting)
+
+    async def delete(self, posting: Posting) -> None:
+        del self.postings[posting.id]
+
+    def _store(self, posting: Posting) -> None:
+        if posting.id is None:
+            posting.id = uuid.uuid4()
+
+        if posting.status is None:
+            posting.status = PostingStatus.PENDING
+
+        self.postings[posting.id] = posting

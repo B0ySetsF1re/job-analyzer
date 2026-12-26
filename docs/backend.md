@@ -26,23 +26,27 @@ backend/
       deps.py         # SessionDep, SettingsDep, PaginationDep, services, CurrentUser, AdminUser
       health.py       # GET /health
       auth.py         # /auth: register, login, me
-      admin.py        # /admin: invites (users next)
+      admin.py        # /admin: invites, users
+      postings.py     # /postings: create, list, get, delete (owner-scoped)
     services/         # business rules + commit, one class per resource (barrel __init__.py)
       auth_service.py     # AuthService: register, login
       invite_service.py   # InviteService: admin invites
+      posting_service.py  # PostingService: the caller's own postings
       user_service.py     # UserService: first admin, admin user management
     repositories/     # queries, one class + Protocol per table (barrel __init__.py)
       invite_repository.py  # InviteRepository, InviteRepositoryProtocol
+      posting_repository.py # PostingRepository, PostingRepositoryProtocol (owner-scoped)
       user_repository.py    # UserRepository, UserRepositoryProtocol
     models/           # SQLAlchemy models (barrel __init__.py), see database.md
     schemas/          # Pydantic request/response schemas (barrel __init__.py)
       auth.py
       invite.py
       pagination.py   # PaginationParams, Page[T]
+      posting.py      # PostingCreate, PostingRead
   migrations/         # Alembic, see database.md
   tests/
     conftest.py       # shared fixtures (client, api_client, settings, test DB)
-    helpers.py        # create_user, create_invite, auth headers (plain functions)
+    helpers.py        # create_user, create_invite, create_posting, auth headers (plain functions)
     fakes.py          # FakeSession + in-memory fake repositories for service tests
     test_auth_api.py
     test_config.py

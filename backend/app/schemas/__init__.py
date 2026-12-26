@@ -9,6 +9,7 @@ from app.schemas.auth import (
 )
 from app.schemas.invite import InviteCreate, InviteCreated, InviteRead, InviteStatus
 from app.schemas.pagination import Page, PaginationParams
+from app.schemas.posting import PostingCreate, PostingRead
 from app.schemas.user import UserRead, UserUpdate
 
 __all__ = [
@@ -21,6 +22,8 @@ __all__ = [
     "Page",
     "PaginationParams",
     "Password",
+    "PostingCreate",
+    "PostingRead",
     "RegisterRequest",
     "TokenResponse",
     "UserRead",

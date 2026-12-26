@@ -81,8 +81,8 @@ class UserService:
     async def delete(self, user_id: uuid.UUID, admin: User) -> None:
         """Delete a user. Invites they created or used stay, with `created_by` / `used_by` NULL.
 
-        Their postings and profile will go with them via `ON DELETE CASCADE`, once those
-        tables get `user_id` (the `/postings` and `/profile` steps).
+        Their postings go with them via `ON DELETE CASCADE`; their profile will too, once
+        `profiles` gets `user_id` (the `/profile` step).
 
         Raises:
             NotFound: no user with this id.
@@ -96,7 +96,7 @@ class UserService:
         if user is None:
             raise NotFound("User not found")
 
-        # The SET NULL on invites is done by Postgres via the foreign keys: `User` has no
-        # ORM relationships, so SQLAlchemy only issues the DELETE.
+        # The SET NULL on invites and the CASCADE on postings are done by Postgres via the
+        # foreign keys: `User` has no ORM relationships, so SQLAlchemy only issues the DELETE.
         await self.users.delete(user)
         await self.session.commit()

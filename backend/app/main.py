@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import admin, auth, health
+from app.api import admin, auth, health, postings
 from app.db import dispose_engine
 from app.errors import DomainError
 
@@ -36,3 +36,4 @@ async def handle_domain_error(_request: Request, exc: DomainError) -> JSONRespon
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(postings.router)
