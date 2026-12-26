@@ -9,8 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
-from app.models.invite import Invite
-from app.models.user import User, UserRole
+from app.models import Invite, User, UserRole
 from tests.helpers import auth_headers, create_invite, create_user
 
 pytestmark = pytest.mark.anyio

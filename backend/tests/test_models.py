@@ -13,10 +13,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.invite import Invite
-from app.models.posting import Posting, PostingStatus
-from app.models.profile import Profile
-from app.models.user import User, UserRole
+from app.models import Invite, Posting, PostingStatus, Profile, User, UserRole
 
 pytestmark = pytest.mark.anyio
 

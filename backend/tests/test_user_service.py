@@ -4,9 +4,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.user import User, UserRole
+from app.models import User, UserRole
 from app.security import hash_password, verify_password
-from app.services.users import UserService
+from app.services import UserService
 
 pytestmark = pytest.mark.anyio
 

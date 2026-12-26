@@ -12,7 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.db import dispose_engine, get_sessionmaker
 from app.schemas import Email, Password
-from app.services.users import UserService
+from app.services import UserService
 
 cli = typer.Typer(no_args_is_help=True)
 

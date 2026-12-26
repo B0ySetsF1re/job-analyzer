@@ -14,12 +14,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
 from app.db import get_session
-from app.models.user import User, UserRole
+from app.models import User, UserRole
 from app.schemas import PaginationParams
 from app.security import decode_access_token
-from app.services.auth import AuthService
-from app.services.invites import InviteService
-from app.services.users import UserService
+from app.services import AuthService, InviteService, UserService
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]

@@ -30,7 +30,7 @@ backend/
       deps.py           # get_current_user, CurrentUser, require_role, AdminUser
       auth.py           # /auth router (thin): register, login, me
     services/
-      auth.py           # AuthService: register (atomic invite redeem), login
+      auth_service.py   # AuthService: register (atomic invite redeem), login
     schemas/
       auth.py           # RegisterRequest, LoginRequest, TokenResponse
       user.py           # UserRead, UserUpdate

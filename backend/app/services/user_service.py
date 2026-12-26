@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import Conflict, NotFound
-from app.models.user import User, UserRole
+from app.models import User, UserRole
 from app.schemas import PaginationParams, UserUpdate
 from app.security import hash_password
 

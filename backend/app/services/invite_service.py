@@ -7,8 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import Conflict, EmailTaken, NotFound
-from app.models.invite import Invite
-from app.models.user import User
+from app.models import Invite, User
 from app.schemas import InviteCreate, PaginationParams
 from app.security import generate_invite_code, hash_invite_code
 

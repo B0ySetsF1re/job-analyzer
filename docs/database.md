@@ -105,7 +105,7 @@ backend/
   app/
     db.py                 # Base, engine, session factory, get_session dependency
     models/
-      __init__.py         # imports every model module (registers tables on Base.metadata)
+      __init__.py         # barrel: re-exports every model (registers tables on Base.metadata)
       mixins.py           # UUID primary key + created_at/updated_at, shared by all tables
       types.py            # str_enum(): VARCHAR + CHECK column type for StrEnums
       posting.py          # PostingStatus enum + Posting (table `postings`)
@@ -334,7 +334,7 @@ async def test_something(db_session: AsyncSession) -> None:
 ### A new model isn't picked up by autogenerate
 - **Cause:** the model module isn't imported anywhere `env.py` can see, so its table never
   gets registered on `Base.metadata`
-- **Fix:** import it in `app/models/__init__.py`
+- **Fix:** re-export it in `app/models/__init__.py` (import + `__all__`)
 
 ### Autogenerate misses or misreads some changes
 - It does **not** detect: column/table renames (shows as drop + add — data loss!), some

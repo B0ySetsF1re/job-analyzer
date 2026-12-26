@@ -11,7 +11,7 @@ from app.api.deps import (
     UserServiceDep,
     require_role,
 )
-from app.models.user import UserRole
+from app.models import UserRole
 from app.schemas import InviteCreate, InviteCreated, InviteRead, Page, UserRead, UserUpdate
 
 # Router-level dependency: runs before every route below (≈ `@UseGuards(RolesGuard)` +

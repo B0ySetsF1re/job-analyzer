@@ -6,8 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
 from app.errors import EmailTaken, InvalidCredentials, InvalidInvite
-from app.models.invite import Invite
-from app.models.user import User
+from app.models import Invite, User
 from app.schemas import LoginRequest, RegisterRequest
 from app.security import (
     create_access_token,

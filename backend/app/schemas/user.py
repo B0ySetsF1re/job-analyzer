@@ -5,7 +5,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models.user import UserRole
+from app.models import UserRole
 
 
 class UserUpdate(BaseModel):

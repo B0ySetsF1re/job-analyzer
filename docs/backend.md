@@ -27,8 +27,11 @@ backend/
       health.py       # GET /health
       auth.py         # /auth: register, login, me
       admin.py        # /admin: invites (users next)
-    services/         # business logic + queries, one class per resource
-    models/           # SQLAlchemy models, see database.md
+    services/         # business logic + queries, one class per resource (barrel __init__.py)
+      auth_service.py     # AuthService: register, login
+      invite_service.py   # InviteService: admin invites
+      user_service.py     # UserService: first admin, admin user management
+    models/           # SQLAlchemy models (barrel __init__.py), see database.md
     schemas/          # Pydantic request/response schemas (barrel __init__.py)
       auth.py
       invite.py
@@ -76,10 +79,14 @@ commands run from `backend/` and pytest has `pythonpath = ["."]`.
 
 - An `__init__.py` file marks a directory as a **package**, which is what makes
   `from app.api import health` work
-- It runs on first import of the package; ours are empty
+- It runs on first import of the package. Most of ours are empty
 - Python 3 can import folders without it ("namespace packages"), but that causes subtle
   issues with pytest and type checkers, so the convention is to always add one
-- It *can* re-export names like a TS `index.ts` barrel; we don't do that
+- It *can* re-export names like a TS `index.ts` barrel. We do that in `models/`,
+  `schemas/` and `services/` (`from app.services import UserService`), listing the
+  public names in `__all__`. Modules inside a package import their siblings by module
+  path, never through their own barrel: the barrel imports every module of the package,
+  so going through it from inside can hit a half-initialized package (circular import)
 - Committed (unlike `__pycache__/`, see [local-dev.md](local-dev.md#local-only-folders))
 
 ---

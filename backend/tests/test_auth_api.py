@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
-from app.models.invite import Invite
+from app.models import Invite
 from app.security import create_access_token
 from tests.helpers import PASSWORD, bearer, create_invite, create_user
 

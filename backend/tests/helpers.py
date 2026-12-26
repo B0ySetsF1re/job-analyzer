@@ -10,8 +10,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
-from app.models.invite import Invite
-from app.models.user import User, UserRole
+from app.models import Invite, User, UserRole
 from app.security import create_access_token, hash_invite_code, hash_password
 
 PASSWORD = "correct horse battery"
