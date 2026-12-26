@@ -10,6 +10,8 @@ When helping:
 - Explain Python/FastAPI concepts via NestJS/TypeScript parallels where useful.
 - Prefer idiomatic, modern Python (3.12+, type hints everywhere, async); follow
   `docs/conventions.md`.
+- For library APIs (PydanticAI, Procrastinate, FastAPI, Pydantic, SQLAlchemy), check
+  current docs via Context7 instead of relying on memory; they change fast.
 - Keep things simple; this is a time-boxed project. Working end-to-end > polished.
 
 ### Working mode (learning project)
