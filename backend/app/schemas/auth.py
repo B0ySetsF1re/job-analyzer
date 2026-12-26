@@ -1,12 +1,11 @@
-"""Request and response bodies of the `/auth` endpoints (≈ NestJS DTOs)."""
+"""Request and response bodies of the `/auth` endpoints (≈ NestJS DTOs).
 
-import uuid
-from datetime import datetime
+The user in responses is `UserRead` (`schemas/user.py`).
+"""
+
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
-
-from app.models.user import UserRole
+from pydantic import AfterValidator, BaseModel, EmailStr, Field
 
 # Validated email, lowercased, so `Alice@X.com` and `alice@x.com` are the same account.
 # `AfterValidator` runs after `EmailStr` has checked the format (≈ a class-transformer
@@ -41,17 +40,3 @@ class TokenResponse(BaseModel):
 
     access_token: str
     token_type: Literal["bearer"] = "bearer"
-
-
-class UserRead(BaseModel):
-    """A user as returned by the API. Never includes `password_hash`."""
-
-    # Lets `UserRead.model_validate(user)` read attributes off the SQLAlchemy object
-    # (≈ class-transformer `plainToInstance(UserRead, entity)`).
-    model_config = ConfigDict(from_attributes=True)
-
-    id: uuid.UUID
-    email: str
-    role: UserRole
-    is_active: bool
-    created_at: datetime

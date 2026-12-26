@@ -32,7 +32,8 @@ backend/
     services/
       auth.py           # AuthService: register (atomic invite redeem), login
     schemas/
-      auth.py           # RegisterRequest, LoginRequest, TokenResponse, UserRead
+      auth.py           # RegisterRequest, LoginRequest, TokenResponse
+      user.py           # UserRead, UserUpdate
     models/
       user.py           # User, UserRole (table `users`)
       invite.py         # Invite (table `invites`)

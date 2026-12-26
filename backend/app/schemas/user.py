@@ -1,6 +1,9 @@
-"""Request bodies of the `/admin/users` endpoints. Responses use `UserRead` (`schemas/auth.py`)."""
+"""Users as returned by the API (`/auth`, `/admin/users`) and the admin update body."""
 
-from pydantic import BaseModel
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
 
 from app.models.user import UserRole
 
@@ -14,3 +17,17 @@ class UserUpdate(BaseModel):
 
     role: UserRole | None = None
     is_active: bool | None = None
+
+
+class UserRead(BaseModel):
+    """A user as returned by the API. Never includes `password_hash`."""
+
+    # Lets `UserRead.model_validate(user)` read attributes off the SQLAlchemy object
+    # (≈ class-transformer `plainToInstance(UserRead, entity)`).
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    email: str
+    role: UserRole
+    is_active: bool
+    created_at: datetime
