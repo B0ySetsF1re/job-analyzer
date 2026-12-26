@@ -435,6 +435,15 @@ async def test_something(db_session: AsyncSession) -> None:
 - **Cause:** Postgres clears the column, not SQLAlchemy; a loaded object keeps its old value
 - **Fix:** `await session.refresh(obj)` to read the row again (or `expunge_all()` and reload)
 
+### Test passes although the row was deleted (or fails although it's still there)
+- **Cause:** `session.get(Model, id)` checks the identity map first: if the object is
+  already loaded in the session, it's returned without a query, so it doesn't show what the
+  database holds. After a deletion committed through the same session, the object is gone
+  from the map and `get` does query
+- **Fix:** to check the database state in a test, run a query
+  (`await session.scalar(select(Model.id).where(Model.id == id))`) or
+  `await session.refresh(obj)`, which reloads the row and raises if it no longer exists
+
 ### `MissingGreenlet` / "greenlet_spawn has not been called"
 - **Cause:** something triggered implicit I/O in async code — usually accessing a lazy
   relationship or an expired attribute

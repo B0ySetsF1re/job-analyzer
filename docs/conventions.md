@@ -90,7 +90,8 @@ Applies to app code and tests. Older code isn't reformatted in bulk; new code fo
 - **`await` calls form their own group**, including awaited assignments
   (`x = await ...`). Consecutive `await`s stay together; nothing else joins their group
 - **Other kinds get their own groups too:** variable assignments and calculations; bare
-  sync calls (`session.add(...)`); `return`
+  sync calls (`session.add(...)`); `return`; `assert`s (in tests, after the
+  `body = response.json()` style assignments, never in the same group)
 - **A group of one kind may be split further by logical step**, e.g. "make the code" and
   "build the row" below
 - **A blank line before and after every `if` block** (the whole `if` / `elif` / `else`
