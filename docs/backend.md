@@ -43,6 +43,7 @@ backend/
   tests/
     conftest.py       # shared fixtures (client, api_client, settings, test DB)
     helpers.py        # create_user, create_invite, auth headers (plain functions)
+    fakes.py          # FakeSession + in-memory fake repositories for service tests
     test_auth_api.py
     test_config.py
     test_db.py

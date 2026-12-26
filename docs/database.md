@@ -274,9 +274,29 @@ migration that alters or drops a constraint has no reliable name to refer to.
 
 ## Testing with the Database
 
-DB tests run against a real Postgres. There is no SQLite or in-memory fake, because JSONB,
-`gen_random_uuid()` and CHECK constraints behave differently there or don't exist.
-`make test` runs `make db` first, so the container is always up.
+Repository, API, model and migration tests run against a real Postgres. There is no SQLite,
+because JSONB, `gen_random_uuid()` and CHECK constraints behave differently there or don't
+exist. `make test` runs `make db` first, so the container is always up.
+
+Service tests are the exception: they test business rules only, so they swap the
+repositories for in-memory fakes from `tests/fakes.py` and use no DB at all:
+
+| Test kind | Runs against | Example |
+|---|---|---|
+| Service (rules) | `FakeSession` + fake repositories | `test_user_service.py` |
+| Repository (queries) | `db_session` | `test_user_repository.py`, `test_invite_repository.py` |
+| API, models, migrations | `db_session` / `api_client` | `test_admin_users_api.py`, `test_models.py` |
+
+```python
+async def test_rule() -> None:
+    session, users = FakeSession(), FakeUserRepository(User(email="a@example.com"))
+    service = UserService(session, users=users)   # the fake fits UserRepositoryProtocol
+    ...
+    assert session.commits == 1
+```
+
+A fake has no server defaults: a `User()` it stores has `is_active is None`, not `True`.
+Assert defaults in repository or model tests.
 
 ```
 pytest start (once)

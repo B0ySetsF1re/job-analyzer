@@ -286,7 +286,7 @@ job-analyzer/
   - [x] `/admin/users`: `GET` (paginated), `PATCH` (role, `is_active`), `DELETE`; an admin
         can't demote, deactivate or delete themselves. Logic in `UserService`
   - [ ] Wrap-up: RBAC section in `docs/auth.md`, check off RBAC
-- [ ] Repository layer refactor (follows the `python-design-patterns`,
+- [x] Repository layer refactor (follows the `python-design-patterns`,
       `python-project-structure` and `python-testing-patterns` skills)
   - [x] Services renamed to `<name>_service.py`; barrel `__init__.py` in `models`,
         `repositories`, `services` (inside a package, siblings are imported by module path)
@@ -294,7 +294,7 @@ job-analyzer/
         `app/repositories/<name>_repository.py`) with Protocols; services keep business
         rules and call `session.commit()`; wiring in `deps.py` and `cli.py`.
         `postings` / `profiles` get theirs in their own steps
-  - [ ] Tests: service tests with fakes (`tests/fakes.py`); repository, API and migration
+  - [x] Tests: service tests with fakes (`tests/fakes.py`); repository, API and migration
         tests on the Postgres test DB
 - [ ] `POST/GET/DELETE /postings` (owner-scoped)
 - [ ] PydanticAI extraction agent with `PostingExtraction` output (sync first)
