@@ -60,7 +60,7 @@ async def get_session() -> AsyncGenerator[AsyncSession]:
     """FastAPI dependency: one session per request, closed afterwards.
 
     Usage: `session: Annotated[AsyncSession, Depends(get_session)]`.
-    Commit explicitly in the handler; uncommitted changes are rolled back on close.
+    Services commit explicitly; uncommitted changes are rolled back on close.
     """
     async with get_sessionmaker()() as session:
         yield session

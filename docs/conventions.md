@@ -128,9 +128,9 @@ Applies to app code and tests. Older code isn't reformatted in bulk; new code fo
   or `if ...:`, or before a dedent)
 
 ```python
-existing_id = await self.session.scalar(select(User.id).where(User.email == data.email))
+is_taken = await self.users.email_exists(data.email)
 
-if existing_id is not None:
+if is_taken:
     raise EmailTaken
 
 code = generate_invite_code()
@@ -139,8 +139,7 @@ code_hash = hash_invite_code(code)
 expires_at = datetime.now(UTC) + timedelta(days=data.expires_in_days)
 invite = Invite(code_hash=code_hash, email=data.email, expires_at=expires_at)
 
-self.session.add(invite)
-
+await self.invites.add(invite)
 await self.session.commit()
 
 return invite, code
@@ -164,6 +163,9 @@ def make_posting(**overrides: object) -> Posting:
 
 - **App code (`app/`):** every module, public function and public class has one. Empty
   `__init__.py` files (package markers) don't
+- **A Protocol carries the method docstrings; its implementation's methods need none.**
+  *Why:* services are typed with the Protocol, so that's what IDE hovers show; a second
+  copy would drift
 - **Tests:** only when the name doesn't say *why*: a regression guard, a non-obvious setup,
   a deliberate trick (raw SQL, `expunge_all()`). `test_health_returns_ok_and_env` needs none
 - **No types in docstrings:** they're in the signature already. `Args:` / `Returns:` /

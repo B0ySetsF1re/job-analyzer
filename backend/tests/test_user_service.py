@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import User, UserRole
+from app.repositories import UserRepository
 from app.security import hash_password, verify_password
 from app.services import UserService
 
@@ -14,9 +15,9 @@ NEW_PASSWORD = "new admin password"
 
 
 async def test_create_or_promote_admin_creates_admin(db_session: AsyncSession) -> None:
-    created = await UserService(db_session).create_or_promote_admin(
-        "admin@example.com", NEW_PASSWORD
-    )
+    service = UserService(db_session, users=UserRepository(db_session))
+
+    created = await service.create_or_promote_admin("admin@example.com", NEW_PASSWORD)
 
     user = await db_session.scalar(select(User).where(User.email == "admin@example.com"))
     assert created is True
@@ -35,9 +36,9 @@ async def test_create_or_promote_admin_promotes_existing_user(db_session: AsyncS
     db_session.add(user)
     await db_session.flush()
 
-    created = await UserService(db_session).create_or_promote_admin(
-        "someone@example.com", NEW_PASSWORD
-    )
+    service = UserService(db_session, users=UserRepository(db_session))
+
+    created = await service.create_or_promote_admin("someone@example.com", NEW_PASSWORD)
 
     await db_session.refresh(user)
     count = await db_session.scalar(select(func.count()).select_from(User))

@@ -31,6 +31,9 @@ backend/
       auth.py           # /auth router (thin): register, login, me
     services/
       auth_service.py   # AuthService: register (atomic invite redeem), login
+    repositories/
+      user_repository.py    # get_by_email, email_exists, add (flushes for the id)
+      invite_repository.py  # get_redeemable, mark_used (conditional UPDATE)
     schemas/
       auth.py           # RegisterRequest, LoginRequest, TokenResponse
       user.py           # UserRead, UserUpdate

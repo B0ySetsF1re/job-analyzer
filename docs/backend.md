@@ -27,10 +27,13 @@ backend/
       health.py       # GET /health
       auth.py         # /auth: register, login, me
       admin.py        # /admin: invites (users next)
-    services/         # business logic + queries, one class per resource (barrel __init__.py)
+    services/         # business rules + commit, one class per resource (barrel __init__.py)
       auth_service.py     # AuthService: register, login
       invite_service.py   # InviteService: admin invites
       user_service.py     # UserService: first admin, admin user management
+    repositories/     # queries, one class + Protocol per table (barrel __init__.py)
+      invite_repository.py  # InviteRepository, InviteRepositoryProtocol
+      user_repository.py    # UserRepository, UserRepositoryProtocol
     models/           # SQLAlchemy models (barrel __init__.py), see database.md
     schemas/          # Pydantic request/response schemas (barrel __init__.py)
       auth.py
@@ -158,20 +161,31 @@ typed, validated objects.
   equivalent, but validation runs on construction
 
 ### Services
-Layers, like NestJS controller → service:
+Layers, like NestJS controller → service → TypeORM repository:
 
 ```
-route (app/api)  ──►  service (app/services)  ──►  SQLAlchemy / security helpers
-  HTTP in/out          business rules, queries,
-  Pydantic schemas     commit; raises DomainError
+route (app/api)  ──►  service (app/services)  ──►  repository (app/repositories)  ──►  SQLAlchemy
+  HTTP in/out          business rules, commit;      queries, add / delete;
+  Pydantic schemas     raises DomainError           no rules, never commits
 ```
 
 - **A service is a class** whose constructor takes its dependencies:
-  `InviteService(session)`, `AuthService(session, settings)`. It doesn't import FastAPI
+  `UserService(session, users=UserRepository(session))`. It doesn't import FastAPI
+- **Repositories share the service's session**, so the changes of several repositories
+  are saved by the service's one `session.commit()`. Example: register stages the new user
+  and marks the invite used, then commits both together. Unlike TypeORM's `repo.save()`,
+  a repository call doesn't save anything on its own
+- **A service uses the session only for `commit()`.** Everything else goes through a
+  repository: one place per query, e.g. `UserRepository.email_exists()` serves both
+  register and invite creation
+- **Services are typed with repository Protocols** (`UserRepositoryProtocol`), Python's
+  structural interfaces: any class with the same methods fits, without inheriting (like a
+  TS `interface`). Tests pass fakes this way. The Protocol sits next to its
+  implementation and carries the method docstrings
 - **Wiring in `app/api/deps.py`:** a provider per service plus an alias,
   `InviteServiceDep = Annotated[InviteService, Depends(get_invite_service)]` (≈ the
-  `providers` of a NestJS module). The CLI, worker and tests call the constructor
-  directly with their own session
+  `providers` of a NestJS module). The provider builds the repositories with the request's
+  session. The CLI, worker and tests call the constructors directly with their own session
 - **Errors:** a service raises e.g. `EmailTaken()` (`app/errors.py`); the
   `@app.exception_handler(DomainError)` in `main.py` answers with the class's
   `status_code` and `{"detail": ...}`, the same shape as `HTTPException` (≈ NestJS

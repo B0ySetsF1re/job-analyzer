@@ -1,12 +1,12 @@
 """Registration with an invite code and login."""
 
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
 from app.errors import EmailTaken, InvalidCredentials, InvalidInvite
-from app.models import Invite, User
+from app.models import User
+from app.repositories import InviteRepositoryProtocol, UserRepositoryProtocol
 from app.schemas import LoginRequest, RegisterRequest
 from app.security import (
     create_access_token,
@@ -20,8 +20,16 @@ from app.security import (
 class AuthService:
     """Account creation and token issuing. Commits its own unit of work."""
 
-    def __init__(self, session: AsyncSession, settings: Settings) -> None:
-        self.session = session
+    def __init__(
+        self,
+        session: AsyncSession,
+        users: UserRepositoryProtocol,
+        invites: InviteRepositoryProtocol,
+        settings: Settings,
+    ) -> None:
+        self.session = session  # only for commit(); queries go through the repositories
+        self.users = users
+        self.invites = invites
         self.settings = settings
 
     async def register(self, data: RegisterRequest) -> User:
@@ -31,38 +39,30 @@ class AuthService:
             InvalidInvite: unknown, used, expired or bound to another email.
             EmailTaken: an account with this email exists.
         """
-        invite = await self.session.scalar(
-            select(Invite).where(
-                Invite.code_hash == hash_invite_code(data.invite_code),
-                Invite.used_at.is_(None),
-                Invite.expires_at > func.now(),
-                Invite.email == data.email,
-            )
-        )
+        invite = await self.invites.get_redeemable(hash_invite_code(data.invite_code), data.email)
+
         if invite is None:
             raise InvalidInvite
 
-        existing_id = await self.session.scalar(select(User.id).where(User.email == data.email))
-        if existing_id:
+        is_taken = await self.users.email_exists(data.email)
+
+        if is_taken:
             raise EmailTaken
 
         password_hash = await run_in_threadpool(hash_password, data.password)
         user = User(email=data.email, password_hash=password_hash)
-        self.session.add(user)
-        await self.session.flush()
 
-        # Conditional UPDATE: two concurrent registrations can both pass the check above;
-        # only one gets a row back.
-        result = await self.session.execute(
-            update(Invite)
-            .where(Invite.id == invite.id, Invite.used_at.is_(None))
-            .values(used_at=func.now(), used_by=user.id)
-            .returning(Invite.id)
-        )
-        if not result.scalar_one_or_none():
+        await self.users.add(user)
+
+        # Two concurrent registrations can both pass the checks above; only one marks the
+        # invite used. The loser raises, and its staged user is rolled back with the session.
+        is_redeemed = await self.invites.mark_used(invite.id, user.id)
+
+        if not is_redeemed:
             raise InvalidInvite
 
         await self.session.commit()
+
         return user
 
     async def login(self, data: LoginRequest) -> str:
@@ -71,7 +71,7 @@ class AuthService:
         Raises:
             InvalidCredentials: unknown email, wrong password or inactive account.
         """
-        user = await self.session.scalar(select(User).where(User.email == data.email))
+        user = await self.users.get_by_email(data.email)
 
         if user is None:
             # Same argon2 work as a real check, so unknown emails aren't faster.

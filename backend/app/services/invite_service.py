@@ -3,31 +3,31 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import Conflict, EmailTaken, NotFound
 from app.models import Invite, User
+from app.repositories import InviteRepositoryProtocol, UserRepositoryProtocol
 from app.schemas import InviteCreate, PaginationParams
 from app.security import generate_invite_code, hash_invite_code
 
 
 class InviteService:
-    """Invite queries and changes."""
+    """Rules for invites. Commits its own unit of work."""
 
-    def __init__(self, session: AsyncSession) -> None:
-        self.session = session
+    def __init__(
+        self,
+        session: AsyncSession,
+        invites: InviteRepositoryProtocol,
+        users: UserRepositoryProtocol,
+    ) -> None:
+        self.session = session  # only for commit(); queries go through the repositories
+        self.invites = invites
+        self.users = users
 
     async def list(self, pagination: PaginationParams) -> tuple[list[Invite], int]:
         """One page of invites, newest first, and the total count across all pages."""
-        total = await self.session.scalar(select(func.count()).select_from(Invite))
-        invites = await self.session.scalars(
-            select(Invite)
-            .order_by(Invite.created_at.desc(), Invite.id.desc())
-            .limit(pagination.limit)
-            .offset(pagination.offset)
-        )
-        return list(invites), total or 0
+        return await self.invites.list_page(pagination)
 
     async def create(self, data: InviteCreate, admin: User) -> tuple[Invite, str]:
         """Issue an invite for `data.email`, created by `admin`.
@@ -42,9 +42,9 @@ class InviteService:
         Raises:
             EmailTaken: an account with this email already exists.
         """
-        existing_id = await self.session.scalar(select(User.id).where(User.email == data.email))
+        is_taken = await self.users.email_exists(data.email)
 
-        if existing_id is not None:
+        if is_taken:
             raise EmailTaken
 
         code = generate_invite_code()
@@ -55,8 +55,7 @@ class InviteService:
             code_hash=code_hash, email=data.email, created_by=admin.id, expires_at=expires_at
         )
 
-        self.session.add(invite)
-
+        await self.invites.add(invite)
         await self.session.commit()
 
         return invite, code
@@ -68,12 +67,12 @@ class InviteService:
             NotFound: no invite with this id.
             Conflict: the invite was already used (keep it as a record of who joined).
         """
-        invite = await self.session.get(Invite, invite_id)
+        invite = await self.invites.get(invite_id)
 
         if invite is None:
             raise NotFound("Invite not found")
         if invite.used_at is not None:
             raise Conflict("Invite already used")
 
-        await self.session.delete(invite)
+        await self.invites.delete(invite)
         await self.session.commit()

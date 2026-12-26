@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import Settings, get_settings
 from app.db import get_session
 from app.models import User, UserRole
+from app.repositories import InviteRepository, UserRepository
 from app.schemas import PaginationParams
 from app.security import decode_access_token
 from app.services import AuthService, InviteService, UserService
@@ -23,19 +24,25 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
-# Services: one small provider each, built per request with that request's session.
-# The services themselves don't import FastAPI, so the CLI, the worker and tests construct
-# them directly: `InviteService(session)` (≈ the `providers` list of a NestJS module).
+# Services: one small provider each, built per request. The service and its repositories
+# share that request's session, so one commit covers all their changes. The services
+# don't import FastAPI, so the CLI, the worker and tests construct them directly:
+# `UserService(session, UserRepository(session))` (≈ the `providers` of a NestJS module).
 def get_auth_service(session: SessionDep, settings: SettingsDep) -> AuthService:
-    return AuthService(session, settings)
+    return AuthService(
+        session,
+        users=UserRepository(session),
+        invites=InviteRepository(session),
+        settings=settings,
+    )
 
 
 def get_invite_service(session: SessionDep) -> InviteService:
-    return InviteService(session)
+    return InviteService(session, invites=InviteRepository(session), users=UserRepository(session))
 
 
 def get_user_service(session: SessionDep) -> UserService:
-    return UserService(session)
+    return UserService(session, users=UserRepository(session))
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]

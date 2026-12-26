@@ -2,20 +2,21 @@
 
 import uuid
 
-from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import Conflict, NotFound
 from app.models import User, UserRole
+from app.repositories import UserRepositoryProtocol
 from app.schemas import PaginationParams, UserUpdate
 from app.security import hash_password
 
 
 class UserService:
-    """User queries and changes."""
+    """Rules for user accounts. Commits its own unit of work."""
 
-    def __init__(self, session: AsyncSession) -> None:
-        self.session = session
+    def __init__(self, session: AsyncSession, users: UserRepositoryProtocol) -> None:
+        self.session = session  # only for commit(); queries go through `users`
+        self.users = users
 
     async def create_or_promote_admin(self, email: str, password: str) -> bool:
         """Make `email` an active admin with `password`; return True if the user was created.
@@ -24,13 +25,16 @@ class UserService:
         replaced by the new one, so this also recovers a locked-out admin. `email` and
         `password` must already be validated.
         """
-        user = await self.session.scalar(select(User).where(User.email == email))
+        user = await self.users.get_by_email(email)
 
         # Called from the CLI only: no event loop shared with requests, so no thread pool.
         password_hash = hash_password(password)
 
         if user is None:
-            self.session.add(User(email=email, password_hash=password_hash, role=UserRole.ADMIN))
+            await self.users.add(
+                User(email=email, password_hash=password_hash, role=UserRole.ADMIN)
+            )
+
             created = True
         else:
             user.role = UserRole.ADMIN
@@ -43,15 +47,7 @@ class UserService:
 
     async def list(self, pagination: PaginationParams) -> tuple[list[User], int]:
         """One page of users, newest first, and the total count across all pages."""
-        total = await self.session.scalar(select(func.count()).select_from(User))
-        users = await self.session.scalars(
-            select(User)
-            .order_by(User.created_at.desc(), User.id.desc())
-            .limit(pagination.limit)
-            .offset(pagination.offset)
-        )
-
-        return list(users), total or 0
+        return await self.users.list_page(pagination)
 
     async def update(self, user_id: uuid.UUID, data: UserUpdate, admin: User) -> User:
         """Change a user's role and/or active flag; fields left as `None` stay as they are.
@@ -60,7 +56,7 @@ class UserService:
             NotFound: no user with this id.
             Conflict: `admin` tries to demote or deactivate themselves.
         """
-        user = await self.session.get(User, user_id)
+        user = await self.users.get(user_id)
 
         if user is None:
             raise NotFound("User not found")
@@ -95,12 +91,12 @@ class UserService:
         if user_id == admin.id:
             raise Conflict("Admins can't delete themselves")
 
-        user = await self.session.get(User, user_id)
+        user = await self.users.get(user_id)
 
         if user is None:
             raise NotFound("User not found")
 
         # The SET NULL on invites is done by Postgres via the foreign keys: `User` has no
         # ORM relationships, so SQLAlchemy only issues the DELETE.
-        await self.session.delete(user)
+        await self.users.delete(user)
         await self.session.commit()

@@ -288,9 +288,9 @@ job-analyzer/
   - [ ] Wrap-up: RBAC section in `docs/auth.md`, check off RBAC
 - [ ] Repository layer refactor (follows the `python-design-patterns`,
       `python-project-structure` and `python-testing-patterns` skills)
-  - [ ] Services renamed to `<name>_service.py`; barrel `__init__.py` in `models`,
+  - [x] Services renamed to `<name>_service.py`; barrel `__init__.py` in `models`,
         `repositories`, `services` (inside a package, siblings are imported by module path)
-  - [ ] `UserRepository`, `InviteRepository` (one per table, in
+  - [x] `UserRepository`, `InviteRepository` (one per table, in
         `app/repositories/<name>_repository.py`) with Protocols; services keep business
         rules and call `session.commit()`; wiring in `deps.py` and `cli.py`.
         `postings` / `profiles` get theirs in their own steps

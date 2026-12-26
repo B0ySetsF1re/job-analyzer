@@ -11,6 +11,7 @@ import typer
 from pydantic import TypeAdapter, ValidationError
 
 from app.db import dispose_engine, get_sessionmaker
+from app.repositories import UserRepository
 from app.schemas import Email, Password
 from app.services import UserService
 
@@ -28,7 +29,9 @@ async def _run_create_admin(email: str, password: str) -> bool:
     """Open a session for one command, and close the connection pool afterwards."""
     try:
         async with get_sessionmaker()() as session:
-            return await UserService(session).create_or_promote_admin(email, password)
+            service = UserService(session, users=UserRepository(session))
+
+            return await service.create_or_promote_admin(email, password)
     finally:
         # The API closes the pool in its lifespan; a CLI process has no lifespan.
         await dispose_engine()
