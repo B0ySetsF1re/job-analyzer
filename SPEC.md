@@ -74,8 +74,8 @@ PyJWT, pwdlib (argon2), OpenTelemetry, ruff, pytest.
 **Frontend** (`frontend/`): React + Vite + TypeScript, pnpm, generated API client
 (openapi-typescript or orval). Phase 5, after Kubernetes; kept small (the focus is backend + infra).
 
-**LLM provider**: TBD (Anthropic / OpenAI / Ollama). Keep it configurable via env vars;
-PydanticAI is provider-agnostic.
+**LLM provider**: Anthropic (Claude models). The model name stays configurable via env vars;
+PydanticAI is provider-agnostic, so switching later is a settings change.
 
 **Infra** (`infra/`): Terraform.
 - Backend (api + worker) on EKS via a Helm chart. Postgres in-cluster for the demo
@@ -132,7 +132,7 @@ job-analyzer/
 - [x] DB models + Alembic migrations (postings, profile)
 - [x] Users + authentication: `users` + `invites` tables, invite-code registration,
       JWT login, `GET /auth/me`, `get_current_user`
-- [ ] RBAC: `require_role`, `/admin/users`, `/admin/invites`, `make create-admin` (first admin)
+- [x] RBAC: `require_role`, `/admin/users`, `/admin/invites`, `make create-admin` (first admin)
   - [x] `require_role` + `AdminUser`
   - [x] `make create-admin` (Typer CLI; promotes, reactivates and resets an existing user)
   - [x] Pagination (`Page[T]`, `PaginationDep`) + admin router + `GET /admin/invites`
@@ -143,7 +143,7 @@ job-analyzer/
         already used. Logic in `InviteService` (author's TODOs), new `NotFound` / `Conflict`
   - [x] `/admin/users`: `GET` (paginated), `PATCH` (role, `is_active`), `DELETE`; an admin
         can't demote, deactivate or delete themselves. Logic in `UserService`
-  - [ ] Wrap-up: RBAC section in `docs/auth.md`, check off RBAC
+  - [x] Wrap-up: RBAC section in `docs/auth.md`, check off RBAC
 - [x] Repository layer refactor (follows the `python-design-patterns`,
       `python-project-structure` and `python-testing-patterns` skills)
   - [x] Services renamed to `<name>_service.py`; barrel `__init__.py` in `models`,
