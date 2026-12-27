@@ -50,10 +50,19 @@ Registration requires an invite code issued by an admin. Authorization is role-b
 OpenAPI is the contract: the frontend TS client is generated from FastAPI's OpenAPI schema.
 Changing a Pydantic model must surface as a TS type error in the frontend.
 
-### Extraction model (initial draft)
-company, title, seniority, location, work_mode (remote/hybrid/onsite) + office frequency,
-relocation_required, salary_min/max/currency, required_skills, nice_to_have_skills,
-languages, visa/work-permit requirements, interview_process (list of rounds).
+### Extraction model
+`PostingExtraction` (`app/schemas/posting_extraction.py`), shaped by real postings:
+- Role: company, title, seniority (list: "(Senior)" covers mid and senior),
+  min_years_experience, domain
+- Where and how: locations (list), work_mode (remote/hybrid/onsite), office_days_per_week,
+  work_mode_notes, relocation_required, visa_sponsorship, work_authorization
+- Money: salary_min/max (annual gross), salary_currency (ISO 4217), equity
+- Skills: required_skills, required_skills_one_of ("one of Java, Go, Node.js"),
+  nice_to_have_skills (also the company's stack when not required); technical only,
+  normalized lowercase
+- languages (language, CEFR level, required), interview_process (list of rounds)
+
+Not stated → `null` / `[]`, never guessed; every field has a default, so older rows load.
 
 ## Stack
 **Backend** (`backend/`): Python 3.13 (via mise), uv, FastAPI, Pydantic v2, PydanticAI,
@@ -158,6 +167,13 @@ job-analyzer/
 - [ ] PydanticAI extraction agent with `PostingExtraction` output (sync first); also
       `GET /postings` filters (`stack`, `min_salary`, `work_mode`) and a max length for the
       posting `text`
+  - [x] `PostingExtraction` schema + extraction agent (model passed in per run); `extract`
+        CLI command (`make extract FILE=...`) as a manual smoke test on real postings;
+        anonymized real postings as fixtures
+  - [ ] Wiring into `POST /postings`: extraction runs inline, result saved with status
+        `processed` / `failed`; `PostingRead.extraction` typed as `PostingExtraction`
+  - [ ] `GET /postings` filters: `stack`, `min_salary`, `work_mode` (promoted columns)
+  - [ ] Max length for the posting `text`
 - [ ] `PUT/GET /profile` (one per user)
 
 ### Phase 2 — Async + agents

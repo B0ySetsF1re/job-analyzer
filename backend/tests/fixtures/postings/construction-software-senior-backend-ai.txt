@@ -1,0 +1,42 @@
+About the job
+Senior Backend Engineer (AI / LLM) · TypeScript / Node.js · Berlin / Remote · Construction
+
+Architects sign the documents they produce and are liable for them. How do you build AI they can rely on for that work, not just in a demo? That is the core of this role.
+
+Our client is a small, founder-led software company in Berlin that builds software for architecture and planning firms in Germany. It is venture-backed, has paying customers and ships every week. The team visits its users regularly and knows their work closely.
+
+The next step is to turn the raw material of a building project (site photos, voice messages, spreadsheets, emails) into the documents planning firms have to produce, such as tenders, proposals and site reports, with the help of AI.
+As a Senior Engineer, you join the core product team that is rebuilding the product around AI, with agentic features in TypeScript and Node.js. You own AI features from the first idea to production, build the backend behind them and make sure the results hold up, not just look convincing.
+
+What you will do
+
+* Ship AI features end to end: agent logic, prompts, retrieval, how context is put together, the model calls, and an interface that lets users trust the output
+* Check that the AI really works: write and run evals and improve prompts against real, messy data
+* Design clear data models and a dependable backend that handles untidy real-world input
+* Improve how the team itself works: internal agents, test harnesses and automation for shipping safely
+* Spend time with architects to learn how planning offices run day to day, and bring that knowledge into the product
+* Help beyond your own area where it matters, including product decisions and some infrastructure work (AWS, Kubernetes)
+
+
+What you bring
+
+* Several years of senior-level engineering, mostly on the backend
+* Solid data design and data modelling skills
+* Hands-on AI building experience, in your job or on the side, whether coding agents, LLM-powered features or a harness of your own
+* Vague problems don't put you off: you dig up the context on your own instead of waiting for a complete spec
+* You like automating things and making yourself and the team faster
+* Genuine interest in the product and its users, even if your strengths are more on the platform side
+* A big plus: German skills, a background in construction, architecture or another regulated field, or strong AWS or Kubernetes experience
+
+
+What's on offer
+
+* Virtual share options
+* 28 days of holiday
+* Remote-first with an office in Berlin: you can live anywhere in Germany and come in about once a month
+* A small team and a fast-moving product, where you see the effect of your work right away
+* Close contact with users, including visits to planning firms and building sites
+* A lot of trust and freedom to shape things
+
+
+If you want to build AI that architects are willing to sign off on, and help modernise an industry that still runs on old software, let's talk.

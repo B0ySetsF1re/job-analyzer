@@ -1,0 +1,52 @@
+About the job
+Join Globex Travel
+
+Globex Travel is an online travel company used by millions of customers. The role is based in our Berlin office. Apply through careers.globex-travel.example (https://careers.globex-travel.example/).
+
+The team
+
+The API Platform team owns the GraphQL layer between our services and our apps. Every product team builds on the standards, tools and infrastructure we provide, and we keep that layer quick and available while traffic is high around the clock.
+
+What you'll do
+
+    Own the GraphQL API that powers search, discovery and checkout, and keep developing it.
+    Design schemas and queries that give client teams freedom without hurting performance at scale.
+    Define the rules every team follows: how schemas are reviewed and evolved, how fields get deprecated, how federated services fit together and how expensive a query may be.
+    Track down slow spots in production, from N+1 lookups to clients fetching more than they need and resolvers that take too long.
+    Act as the owner of an internal platform: help product teams get started, remove what blocks them and lift the quality of their work.
+    Make the GraphQL layer observable: trace queries, analyse latency and monitor SLAs.
+    Coach engineers across the company on GraphQL.
+
+What you bring
+
+    5+ years of backend engineering experience, at least 3 of them working with GraphQL in production.
+    Deep GraphQL knowledge: schema design, federation (Apollo Federation or similar), resolvers, the dataloader pattern, persisted queries and query cost analysis.
+    You have run GraphQL at scale, behind high-traffic APIs where users feel every millisecond and every outage.
+    A strong understanding of distributed systems: you build services that stay debuggable and hold up when load spikes.
+    Fluency in one of Java, Go or Node.js.
+    You set priorities, keep stakeholders aligned and communicate clearly.
+    You like coaching others and passing on what you know.
+    You decide based on data and on what customers need.
+    Excellent written and spoken English.
+
+Nice to have
+
+    Knowledge of caching for GraphQL (at the CDN, with persisted queries, response caching).
+    You have worked on an internal developer platform or treated an API as a product.
+    E-commerce experience.
+    Start-up experience.
+
+What we offer
+
+    A yearly budget for personal growth, plus mentoring programmes
+    Work from abroad for up to 30 days a year
+    Hybrid work: three fixed office days a week, the other two at home if you like
+    Team events every quarter and a company-wide event every year
+    A monthly budget for transport and fitness
+    Travel discounts for you and your family
+    Language courses paid by us
+    Health and wellbeing benefits
+
+How to apply
+
+Send your CV in English through the application form. Please leave out your photo and age; we assess every candidate on their skills alone.

@@ -1,0 +1,43 @@
+About the job
+Backend Engineering at Initech
+
+Initech is an open-source observability platform for AI applications. Companies send us the traces of their production LLM workloads, and we turn that stream into dashboards, evaluations and alerts. Anyone can read the core of our code, and the traffic is real from your first day.
+
+In this team you keep the platform fast and affordable as it grows. You own the path from our API into the analytics store, shape ClickHouse tables and queries so dashboards load instantly, and give product engineers solid building blocks for data-heavy features.
+
+Initech runs both as a managed cloud service in several regions and as a self-hosted product, anything from a one-file Docker Compose setup to a Helm chart for large installations. You make sure both work well.
+
+What you'll work on
+
+    The ingestion pipeline: trace data flows from our API to ClickHouse. You improve throughput, latency, reliability and cost at every step.
+    ClickHouse performance: table design, merge behaviour, batched inserts and the analytical queries behind the dashboards and the UI.
+    New infrastructure-heavy features, such as asynchronous LLM-as-a-judge scoring over ingested data, alerting at scale, running client code and batch operations on datasets. If you like, you can also build the frontend parts.
+    Measuring instead of guessing: new schemas and query changes are load-tested against production data and run side by side with the current version before we switch.
+    Planning ahead: long-running agent traces and real-time evaluation will push the system further, and you think about what breaks at ten times today's volume.
+
+What we're looking for
+
+    A strong backend engineer who enjoys database internals, query tuning and distributed systems
+    You have worked with analytical databases, data pipelines or event processing at high throughput. Knowing ClickHouse helps, but it isn't a requirement
+    You are at home in TypeScript, which our backend is written in, and in SQL
+    You plan your own work and have opinions on what to build and how to ship it
+    You care about open source and like talking to users about their scaling problems
+    You do well in a small team where everyone's work is visible
+    A degree in computer science or a quantitative field is preferred
+
+Nice to have
+
+    Hands-on time with ClickHouse or another OLAP database, or with observability tools
+    You have founded a company before
+    You have built data-intensive systems at scale
+
+Benefits
+
+    Remote-friendly: the team is spread across many countries
+    Equity for every eligible new team member
+    Employer contribution to your health insurance
+    Flexible time off in the US, generous leave elsewhere
+    A USD 500 budget to set up your home office if you work remotely
+    Regular company offsites to meet in person
+
+Compensation range: €85K - €135K

@@ -30,8 +30,15 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-job_analyzer}
       # The container has no .env file (only app/ is mounted), so secrets are passed explicitly.
       JWT_SECRET: ${JWT_SECRET}
+      # LLM settings, same defaults as `Settings`: `fake` unless .env says otherwise.
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # File events don't cross the macOS VM boundary reliably (Podman/Docker Desktop); poll instead.
       WATCHFILES_FORCE_POLLING: "true"
+      # No PydanticAI banner and no daily update check over the network (same as the Makefile).
+      PYDANTIC_AI_NO_BANNER: "1"
+      PYDANTIC_AI_NO_VERSION_CHECK: "1"
     ports:
       - "8000:8000"
     volumes:

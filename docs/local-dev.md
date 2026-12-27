@@ -82,6 +82,7 @@ language-agnostic). Run `make` with no target to list everything:
 | `make check` | `lint` then `test` (prerequisites, like `"ci": "pnpm lint && pnpm test"`) |
 | `make db` | Postgres only, waits until healthy |
 | `make create-admin EMAIL=...` | Create the first admin, or promote an existing user (`python -m app.cli create-admin`, password prompted); see [auth.md](auth.md) |
+| `make extract FILE=...` | Run the extraction agent on a posting file with the LLM from `.env` and print the result; nothing is saved. See [backend.md](backend.md#posting-extraction) |
 | `make up` / `make down` | Postgres + API container / stop everything |
 
 How to read it:
@@ -170,6 +171,9 @@ docker compose down -v                     # stop and wipe the database volume
 - `DATABASE_URL` in `.env` uses host `localhost` (API on the host). The `api` service sets
   its own `DATABASE_URL` with host `postgres` (the service name on the compose network);
   real env vars beat `.env`, so the container value wins
+- The `api` container has no `.env` file (only `app/` is mounted), so every setting it
+  needs is passed in `environment:` (`JWT_SECRET`, `LLM_PROVIDER`, `ANTHROPIC_*`). A new
+  setting in `Settings` also needs a line there, or the container silently uses the default
 
 ### Postgres
 - Credentials default to `app`/`app`/`job_analyzer` and can be overridden via

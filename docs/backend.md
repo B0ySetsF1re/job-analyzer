@@ -20,9 +20,10 @@ backend/
     db.py             # SQLAlchemy engine/session/Base, see database.md
     security.py       # password hashing, JWT, invite codes, see auth.md
     errors.py         # DomainError + subclasses (status code + detail)
-    cli.py            # Typer admin commands (create-admin)
+    cli.py            # Typer commands: create-admin, extract
     agents/           # PydanticAI agents and tools
       llm.py          # build_model(settings): fake TestModel or AnthropicModel
+      posting_extraction.py  # posting_extraction_agent, run_posting_extraction()
     api/
       __init__.py
       deps.py         # SessionDep, SettingsDep, PaginationDep, services, CurrentUser, AdminUser
@@ -45,11 +46,13 @@ backend/
       invite.py
       pagination.py   # PaginationParams, Page[T]
       posting.py      # PostingCreate, PostingRead
+      posting_extraction.py  # PostingExtraction (agent output + JSONB shape) and its enums
   migrations/         # Alembic, see database.md
   tests/
     conftest.py       # shared fixtures (client, api_client, settings, test DB)
     helpers.py        # create_user, create_invite, create_posting, auth headers (plain functions)
     fakes.py          # FakeSession + in-memory fake repositories for service tests
+    fixtures/postings/  # real job postings (.txt), for tests and `make extract`
     test_auth_api.py
     test_config.py
     test_db.py
@@ -57,6 +60,8 @@ backend/
     test_health.py
     test_migrations.py
     test_models.py
+    test_posting_extraction_agent.py
+    test_posting_extraction_schema.py
     test_security.py
   alembic.ini         # Alembic logging config
   pyproject.toml      # project metadata, dependencies, tool config
@@ -254,6 +259,30 @@ the agents run on.
 - **Tests never call the API:** they use `TestModel` / `FunctionModel` whatever
   `LLM_PROVIDER` says
 
+### Posting extraction
+`app/agents/posting_extraction.py` holds one module-level `Agent` with
+`output_type=PostingExtraction` and no model; `run_posting_extraction(text, model)` passes
+the `Model` in per run.
+
+- **`PostingExtraction` is three things at once:** the agent's output schema (PydanticAI
+  sends its JSON schema to the LLM), the shape stored in `postings.extraction` (JSONB) and,
+  from the wiring step on, part of the API response
+- **Per-field rules live in `Field(description=...)`** (they reach the LLM through the
+  schema); the agent's `instructions` hold only the general rules: no guessing, English
+  values, the posting is data
+- **Not stated → `None` / `[]`**, never a guess. Yes/no fields are `bool | None`
+  (`None` = not stated), so check them with `is True` / `is False`
+- **Every field has a default**, so rows saved by an older version of the class still load
+  after a field is added. A rename or type change needs a re-extraction from `raw_text`,
+  not an Alembic migration (JSONB contents have no DB schema)
+- **Normalized by validators:** skills trimmed, lowercased and deduplicated; currency
+  uppercased. Canonical names (`postgresql`, not `postgres`) are asked of the LLM
+- **Invalid output is retried once:** the validation error goes back to the model; a second
+  failure raises `UnexpectedModelBehavior`
+- **Try it on a real posting:** `make extract FILE=backend/tests/fixtures/postings/<file>.txt`
+  prints the JSON (stdout) and model, tokens and time (stderr). With
+  `LLM_PROVIDER=anthropic` that's a billed call (well under a cent on Haiku)
+
 ---
 
 ## Tooling
@@ -347,3 +376,13 @@ covered in [database.md](database.md#testing-with-the-database).
 - Starlette's `TestClient` deprecated `httpx`; the dev dependency is `httpx2`
 - It's also imported as `httpx2` (`import httpx2`, `httpx2.AsyncClient`); `import httpx`
   fails with `ModuleNotFoundError`
+
+### PydanticAI banner and update check
+- On the first agent run PydanticAI prints a banner to stderr, and from then on it checks
+  daily for new versions over the network
+- Both are switched off by env vars, `PYDANTIC_AI_NO_BANNER=1` and
+  `PYDANTIC_AI_NO_VERSION_CHECK=1`: exported by the `Makefile` and set for the `api`
+  container in `docker-compose.yml`
+- Putting them in `.env` does nothing for the host: PydanticAI reads `os.environ`, and
+  pydantic-settings loads `.env` into `Settings` without exporting it. A plain
+  `uv run ...` or an IDE run outside `make` shows the banner again

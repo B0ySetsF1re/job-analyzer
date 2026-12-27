@@ -1,0 +1,43 @@
+About the job
+Description
+We are hiring Software Engineers for our product teams. Your manager is the Head of Engineering, hierarchies are flat, and engineers own what they build.
+Vandelay Data makes software for processing data in real time, both open source and commercial. You will be in close contact with users around the world and help solve stream processing problems that have been open for years.
+
+What you will do
+As a Software Engineer at Vandelay Data, you will:
+- Carry features, improvements and fixes from start to finish: split the problem up, design it, build it, test it and write the docs.
+- Own parts of our products and decide where they go technically.
+- Lean on AI tools every day to get from a requirement to shipped code, with review and tests along the way.
+- Take on hard problems in data engineering and stream processing.
+- Have built or run Apache Flink jobs in production, written with the DataStream API or Flink SQL.
+- Know how Flink behaves in operation: checkpoints and savepoints, managed state, the lifecycle of a job, the ways to deploy it, and tuning its configuration and resources.
+- Contribute to both our open-source projects and our commercial products.
+- Coach junior developers.
+- Work together with several development teams.
+
+What you bring
+You will do well here if you:
+- Have several years of software engineering behind you, in industry or research.
+- Know Java and the inner workings of the JVM in depth.
+- Understand distributed systems and databases well.
+- Have built applications that handle a lot of data.
+- Write strong code and are confident with data structures and algorithms.
+- Work with good engineering habits:
+
+* Code that is clean, easy to test and easy to maintain.
+* Documentation that others can rely on.
+* Large tasks cut into small, manageable pieces.
+* Generated code checked and tested as strictly as code you wrote by hand.
+
+- Keeping APIs simple and robust.
+- Can track down and fix bugs in distributed systems.
+- Have helped other developers grow by working closely with them.
+- Enjoy open source, talking to users and trying new ideas.
+
+Why Vandelay Data
+- An open team that welcomes people of every background.
+- A say in how real-time data processing develops.
+- Work whose effect you can see.
+- Support for your growth and for your open-source contributions.
+
+If streaming data and open source are what you want to work on, we would like to hear from you.
