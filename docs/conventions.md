@@ -65,6 +65,19 @@ Installed with `npx skills add <source>@<skill>` into `.agents/skills/` (symlink
 | `python-testing-patterns`, `python-design-patterns` | SQLAlchemy 1.x examples: `declarative_base()`, `Column(...)`, `session.query()`, sync `create_engine` | SQLAlchemy 2.0 async: `DeclarativeBase`, `Mapped` / `mapped_column`, `select()`, `AsyncSession` |
 | `python-project-structure` | `src/<package>/` layout | `backend/app/` in the monorepo; pytest finds it via `pythonpath = ["."]` |
 
+### Subagents
+Project subagents live in `.claude/agents/` (committed). Both are read-only: they report,
+the main session fixes.
+
+- **`reviewer`** reviews the uncommitted change against `SPEC.md`, `CLAUDE.md` and this
+  file; Claude runs it before each step report. *Why:* a second pass with a fresh context
+  catches what the author of the change reasoned past
+- **`extraction-evaluator`** runs the extraction agent with the real model on the fixture
+  postings and reports invented / missed / wrong fields; only on request. *Why:*
+  `TestModel` tests check the wiring, not the extraction quality, and each run is billed
+- **The agent files are prompts that encode our rules:** when a rule they check changes,
+  update them in the same change
+
 ---
 
 ## Backend

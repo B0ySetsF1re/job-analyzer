@@ -44,6 +44,9 @@ layout) and the Plan live in `SPEC.md`, imported here:
   report the result as it is: a failing or skipped test is reported, never hidden.
 - **Make review easy.** Small steps, one logical change at a time, no large multi-file
   dumps. The report points at the parts that deserve a close look (see Response style).
+- **Self-review before reporting.** After `make check`, run the `reviewer` subagent
+  (`.claude/agents/`) on the change; fix what it finds or list it under Review /
+  Decisions. `extraction-evaluator` runs only when the author asks (billed LLM calls).
 - **Review comments are a discussion.** When the author asks "why", explain briefly; when
   a comment rests on a wrong assumption, say so with the reason instead of complying.
 - **The Plan in `SPEC.md` is binding.** Use the names, endpoints, rules and scope recorded
