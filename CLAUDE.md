@@ -116,6 +116,8 @@ Rules:
 - Commit messages follow the rules in `docs/conventions.md#git` (Conventional Commits,
   all lowercase, general subject, specifics in the body). Suggest them in the
   `git commit -m "subject" -m "body"` form.
+- **No `Co-Authored-By` or other Claude attribution** in commit messages, neither in
+  suggested commits nor in ones Claude makes.
 - **One command per code block** when suggesting commits: each `git add ...` and each
   `git commit ...` in its own fenced block, in the order to run them, so each can be
   copied on its own.
