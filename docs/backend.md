@@ -21,6 +21,8 @@ backend/
     security.py       # password hashing, JWT, invite codes, see auth.md
     errors.py         # DomainError + subclasses (status code + detail)
     cli.py            # Typer admin commands (create-admin)
+    agents/           # PydanticAI agents and tools
+      llm.py          # build_model(settings): fake TestModel or AnthropicModel
     api/
       __init__.py
       deps.py         # SessionDep, SettingsDep, PaginationDep, services, CurrentUser, AdminUser
@@ -51,6 +53,7 @@ backend/
     test_auth_api.py
     test_config.py
     test_db.py
+    test_llm.py
     test_health.py
     test_migrations.py
     test_models.py
@@ -229,6 +232,27 @@ NestJS parallel: `@nestjs/config` + a Joi/zod validation schema, in one class.
 - `Settings(_env_file=None)` builds settings without reading `.env`, so tests don't depend
   on your local file
 - `monkeypatch.setenv` / `delenv` change env vars for one test and restore them afterwards
+
+### LLM provider
+`app/agents/llm.py` → `build_model(settings) -> Model` turns the settings into the model
+the agents run on.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `LLM_PROVIDER` | `fake` | `fake`: PydanticAI `TestModel`, no network, no cost, schema-valid dummy output. `anthropic`: the paid Claude API |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Any Claude model id, e.g. `claude-sonnet-5-5` |
+| `ANTHROPIC_API_KEY` | none | Required for `anthropic`, checked at startup. `SecretStr` |
+
+- **Strategy + factory:** PydanticAI's abstract `Model` is the interface; `TestModel` and
+  `AnthropicModel` implement it. Only `llm.py` imports the concrete classes; agents and
+  services take a `Model` (≈ a NestJS `useFactory` provider choosing the implementation)
+- **The key comes from our settings**, passed to `AnthropicProvider` explicitly, not read
+  by the SDK from the process env
+- **Cost:** billed per token from prepaid Console credits, separate from a Claude.ai
+  subscription. Rough cost of one posting (~2K tokens in, ~500 out): Haiku ~$0.0005,
+  Sonnet ~$0.01. Keep auto-reload off so spend stops when the credits run out
+- **Tests never call the API:** they use `TestModel` / `FunctionModel` whatever
+  `LLM_PROVIDER` says
 
 ---
 
