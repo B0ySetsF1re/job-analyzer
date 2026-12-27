@@ -65,6 +65,8 @@ class UserService:
         # `is False`, not `not ...`: `None` means "leave as is", not "deactivate".
         deactivates = data.is_active is False
 
+        # Self-check only, no row lock: two admins demoting each other at the same moment
+        # can both succeed. Known limitation; `make create-admin` recovers (docs/auth.md).
         if user.id == admin.id and (demotes or deactivates):
             raise Conflict("Admins can't demote or deactivate themselves")
 
