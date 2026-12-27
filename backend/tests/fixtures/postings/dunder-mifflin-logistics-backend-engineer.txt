@@ -1,0 +1,45 @@
+(Senior) Backend Engineer (m/f/d)
+EngineeringFull time
+Hamburg or Cologne40 hrs/week
+
+About Dunder Mifflin Logistics
+
+Dunder Mifflin Logistics plans delivery routes for regional food wholesalers. Every night our system takes in thousands of orders, assigns them to trucks and builds routes that drivers receive on their phones before sunrise. If the plan is late, the trucks wait, so the backend has to be on time every single night.
+
+What you will work on
+
+    The nightly planning run: importing orders from our customers' ERP systems, validating them and handing them to the route optimizer within a fixed time window.
+    The driver API: the mobile app fetches routes, reports deliveries and uploads proof-of-delivery photos, often over a weak connection.
+    Event processing: delivery updates arrive as a stream of events that feed the live dashboard our dispatchers watch during the day.
+    Reliability: alerting, runbooks and post-mortems, so a failed import at 2 a.m. is noticed and fixed before it delays anyone.
+
+What we expect
+
+    3+ years of backend development with TypeScript and Node.js in production
+    Good knowledge of PostgreSQL, including query plans and indexing
+    Experience with RabbitMQ and event-driven architecture
+    You have deployed and operated services on Kubernetes
+    You write tests as part of the work, not as an afterthought
+    English is enough – German is not required
+
+Nice to have
+
+    Experience with route planning, scheduling or other optimization problems
+    Python, which our optimizer team uses
+    Terraform and AWS
+
+What we offer
+
+    Salary: €60,000–75,000, or €70,000–90,000 with 6+ years of experience
+    Home office 2 days per week, the rest in our Hamburg or Cologne office
+    €1,500 yearly budget for conferences and books
+    A company bike lease and a public transport ticket
+    30 days of holiday
+
+Hiring process
+
+    Application: send us your CV, no cover letter needed.
+    Intro call (30 min): a conversation with our recruiter about the role and your expectations.
+    Technical interview (remote, 90 min): you and two engineers work through a small design problem together.
+    Team interview (on-site, 60 min): meet the team in one of our offices.
+    Offer: we aim to decide within a week of the last interview.

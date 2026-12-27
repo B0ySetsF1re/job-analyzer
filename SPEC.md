@@ -169,7 +169,7 @@ job-analyzer/
       posting `text`
   - [x] `PostingExtraction` schema + extraction agent (model passed in per run); `extract`
         CLI command (`make extract FILE=...`) as a manual smoke test on real postings;
-        anonymized real postings as fixtures
+        anonymized real postings (plus one made-up posting for edge cases) as fixtures
   - [ ] Wiring into `POST /postings`: extraction runs inline, result saved with status
         `processed` / `failed`; `PostingRead.extraction` typed as `PostingExtraction`
   - [ ] `GET /postings` filters: `stack`, `min_salary`, `work_mode` (promoted columns)

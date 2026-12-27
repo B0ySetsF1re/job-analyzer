@@ -52,7 +52,7 @@ backend/
     conftest.py       # shared fixtures (client, api_client, settings, test DB)
     helpers.py        # create_user, create_invite, create_posting, auth headers (plain functions)
     fakes.py          # FakeSession + in-memory fake repositories for service tests
-    fixtures/postings/  # real job postings (.txt), for tests and `make extract`
+    fixtures/postings/  # anonymized real + made-up job postings (.txt), for tests and `make extract`
     test_auth_api.py
     test_config.py
     test_db.py
