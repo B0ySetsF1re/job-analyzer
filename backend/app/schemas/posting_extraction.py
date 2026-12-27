@@ -14,12 +14,16 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class WorkMode(StrEnum):
+    """Where the work happens: fully remote, hybrid (regular office days) or on site."""
+
     REMOTE = "remote"
     HYBRID = "hybrid"
     ONSITE = "onsite"
 
 
 class Seniority(StrEnum):
+    """Career level named in a posting; one posting can name several."""
+
     INTERN = "intern"
     JUNIOR = "junior"
     MID = "mid"
@@ -28,6 +32,8 @@ class Seniority(StrEnum):
     PRINCIPAL = "principal"
 
 
+# Values stay uppercase, the standard spelling (an exception in `docs/conventions.md`). Not
+# in the docstring: Pydantic puts class docstrings into the JSON schema the LLM reads.
 class CEFRLevel(StrEnum):
     """Language levels of the Common European Framework (A1 lowest, C2 native-like)."""
 
@@ -50,6 +56,19 @@ def normalize_skills(skills: list[str]) -> list[str]:
     return list(dict.fromkeys(skill for skill in normalized if skill))
 
 
+def blank_to_none(value: str | None) -> str | None:
+    """Trim a text value; an empty one becomes `None`, the "not stated" value.
+
+    The LLM sometimes answers `""` instead of `null` for a missing value.
+    """
+    if value is None:
+        return None
+
+    value = value.strip()
+
+    return value or None
+
+
 class LanguageRequirement(BaseModel):
     """A human language the posting asks for."""
 
@@ -69,12 +88,25 @@ class LanguageRequirement(BaseModel):
     @field_validator("language")
     @classmethod
     def lowercase_language(cls, value: str) -> str:
-        return value.strip().lower()
+        """Store language names the same way in every posting; a blank name is invalid.
+
+        The `ValueError` becomes a validation error, which the agent sends back to the
+        model for its one retry.
+        """
+        language = value.strip().lower()
+
+        if not language:
+            raise ValueError("language must not be blank")
+
+        return language
 
 
 class PostingExtraction(BaseModel):
-    """Structured data from one job posting. Only what the posting states or clearly
-    implies; anything it doesn't mention stays `null` or an empty list."""
+    """Structured data from one job posting.
+
+    Only what the posting states or clearly implies; anything it doesn't mention stays
+    `null` or an empty list.
+    """
 
     # Role
     company: str | None = Field(
@@ -207,11 +239,32 @@ class PostingExtraction(BaseModel):
     @field_validator("required_skills_one_of")
     @classmethod
     def normalize_skill_groups(cls, value: list[list[str]]) -> list[list[str]]:
+        """Normalize each group like the skill lists; groups left empty are dropped."""
         groups = (normalize_skills(group) for group in value)
 
         return [group for group in groups if group]
 
+    @field_validator("locations", "interview_process")
+    @classmethod
+    def drop_blank_entries(cls, value: list[str]) -> list[str]:
+        """Trimmed entries, with blank ones dropped like blank skills.
+
+        Order and repeats are kept: an interview can have two technical rounds.
+        """
+        entries = (entry.strip() for entry in value)
+
+        return [entry for entry in entries if entry]
+
+    @field_validator("company", "title", "domain", "work_mode_notes", "work_authorization")
+    @classmethod
+    def strip_text(cls, value: str | None) -> str | None:
+        """Trimmed, with a blank answer stored as `null`."""
+        return blank_to_none(value)
+
     @field_validator("salary_currency")
     @classmethod
     def uppercase_currency(cls, value: str | None) -> str | None:
-        return None if value is None else value.strip().upper()
+        """ISO 4217 codes are uppercase; a blank answer is stored as `null`."""
+        currency = blank_to_none(value)
+
+        return None if currency is None else currency.upper()

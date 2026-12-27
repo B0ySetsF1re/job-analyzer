@@ -69,9 +69,9 @@ Installed with `npx skills add <source>@<skill>` into `.agents/skills/` (symlink
 Project subagents live in `.claude/agents/` (committed). Both are read-only: they report,
 the main session fixes.
 
-- **`reviewer`** reviews the uncommitted change against `SPEC.md`, `CLAUDE.md` and this
-  file; Claude runs it before each step report. *Why:* a second pass with a fresh context
-  catches what the author of the change reasoned past
+- **`reviewer`** reviews the uncommitted change (or a given commit range) against
+  `SPEC.md`, `CLAUDE.md` and this file; Claude runs it before each step report. *Why:* a
+  second pass with a fresh context catches what the author of the change reasoned past
 - **`extraction-evaluator`** runs the extraction agent with the real model on the fixture
   postings and reports invented / missed / wrong fields; only on request. *Why:*
   `TestModel` tests check the wiring, not the extraction quality, and each run is billed
@@ -91,7 +91,8 @@ the main session fixes.
 - **Type aliases with `type`** (PEP 695): `type AppEnv = Literal["dev", "test", "prod"]`
 - **Fixed sets of strings are a `StrEnum`** (or `Literal` for small, local cases).
   Member names `UPPER_CASE`, values lowercase: `PENDING = "pending"`. *Why:* members
-  compare equal to their strings and serialize to JSON as plain strings
+  compare equal to their strings and serialize to JSON as plain strings. Exception: values
+  with a standard spelling keep it (`CEFRLevel.B2 = "B2"`)
 - **Naming:** `snake_case` for functions, variables and modules; `PascalCase` for classes;
   `UPPER_CASE` for module-level constants
 - **Singletons via `@lru_cache`** on a zero-argument getter (`get_settings`, `get_engine`),

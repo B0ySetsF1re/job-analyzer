@@ -276,7 +276,11 @@ the `Model` in per run.
   after a field is added. A rename or type change needs a re-extraction from `raw_text`,
   not an Alembic migration (JSONB contents have no DB schema)
 - **Normalized by validators:** skills trimmed, lowercased and deduplicated; currency
-  uppercased. Canonical names (`postgresql`, not `postgres`) are asked of the LLM
+  uppercased; text fields trimmed, with a blank answer stored as `None`; blank entries
+  dropped from `locations` and `interview_process`; a blank language name is rejected (so
+  it's retried). Canonical names (`postgresql`, not `postgres`) are asked of the LLM
+- **The posting is wrapped in `<posting>` tags** (`wrap_posting`); any such tags inside
+  the text are removed first, so the text can't close the data block and add instructions
 - **Invalid output is retried once:** the validation error goes back to the model; a second
   failure raises `UnexpectedModelBehavior`
 - **Try it on a real posting:** `make extract FILE=backend/tests/fixtures/postings/<file>.txt`
@@ -376,6 +380,19 @@ covered in [database.md](database.md#testing-with-the-database).
 - Starlette's `TestClient` deprecated `httpx`; the dev dependency is `httpx2`
 - It's also imported as `httpx2` (`import httpx2`, `httpx2.AsyncClient`); `import httpx`
   fails with `ModuleNotFoundError`
+
+### The LLM answers `""` for a missing value
+- The rule is "not stated → `null`", but the model sometimes returns an empty string, which
+  a filter or `is None` check then treats as a stated value
+- Fix: `blank_to_none` in a `field_validator` for every optional text field of
+  `PostingExtraction`; required text fields reject blanks, so the agent retries
+
+### Class docstrings reach the LLM
+- Pydantic puts the docstring of a model or `StrEnum` into its JSON schema as the
+  `description`, and PydanticAI sends that schema to the LLM (the output model's docstring
+  becomes the output tool's description)
+- So docstrings of everything in an agent's output type are read as instructions: describe
+  the data, and put notes for developers (conventions, repo files) in `#` comments
 
 ### PydanticAI banner and update check
 - On the first agent run PydanticAI prints a banner to stderr, and from then on it checks

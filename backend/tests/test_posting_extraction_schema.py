@@ -1,5 +1,8 @@
 """`PostingExtraction`: defaults for rows saved by older versions, and value normalization."""
 
+import pytest
+from pydantic import ValidationError
+
 from app.schemas import CEFRLevel, LanguageRequirement, PostingExtraction
 
 
@@ -51,11 +54,45 @@ def test_currency_is_uppercased() -> None:
     assert PostingExtraction(salary_currency=" eur ").salary_currency == "EUR"
 
 
+@pytest.mark.parametrize("currency", [None, "", "  "])
+def test_missing_or_blank_currency_is_none(currency: str | None) -> None:
+    assert PostingExtraction(salary_currency=currency).salary_currency is None
+
+
+@pytest.mark.parametrize(
+    "field", ["company", "title", "domain", "work_mode_notes", "work_authorization"]
+)
+def test_blank_text_is_none(field: str) -> None:
+    """The LLM sometimes answers `""` for a value the posting doesn't state."""
+    extraction = PostingExtraction.model_validate({field: "  "})
+
+    assert getattr(extraction, field) is None
+
+
+def test_list_entries_are_trimmed_and_blank_ones_dropped() -> None:
+    extraction = PostingExtraction(
+        locations=[" Berlin ", "", "Munich"],
+        interview_process=["technical interview", " ", "technical interview"],
+    )
+
+    assert extraction.locations == ["Berlin", "Munich"]
+    assert extraction.interview_process == ["technical interview", "technical interview"]
+
+
+def test_text_is_trimmed() -> None:
+    assert PostingExtraction(company=" Acme ").company == "Acme"
+
+
 def test_language_name_is_lowercased_and_required_by_default() -> None:
     language = LanguageRequirement(language="English", level=CEFRLevel.C1)
 
     assert language.language == "english"
     assert language.required is True
+
+
+def test_blank_language_name_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        LanguageRequirement(language=" ")
 
 
 def test_dump_keeps_null_keys() -> None:

@@ -56,7 +56,8 @@ Findings ranked most severe first, one line each:
 ```
 
 Then, if any:
-- **Deviations to raise as Decisions:** one line each, `<topic>: <option a> / <option b>`.
+- **Deviations to raise as Decisions:** one line each, `<topic>: <option a> / <option b>`,
+  with the recommended option marked `(recommended)`.
 - **Unsure:** things you could not verify, with what would settle them.
 
 If nothing survives, answer `No findings.` and list what you checked in one line.
